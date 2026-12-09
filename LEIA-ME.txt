@@ -1,0 +1,41 @@
+BreakVerso | Inglês na Prática para b-boys e b-girls (versão 3)
+
+COMO ABRIR
+1. No Windows, extraia todo o ZIP.
+2. Com Python 3 instalado, dê dois cliques em Abrir-BreakVerso.cmd.
+   O navegador abrirá http://127.0.0.1:8765/ (http://localhost:8765/ também funciona).
+3. Mantenha a janela do iniciador aberta. Use Ctrl+C para encerrar.
+4. Opcional: clique em "Instalar app" no topo (Chrome/Edge) para ter o BreakVerso
+   como aplicativo. Depois da primeira visita, a prática funciona até sem internet.
+
+O QUE TEM NO APP
+- Sala de treino (abas): Conversar (12 cenas), Glossário com quiz, Verbos,
+  Fotos e vídeos, Progresso (XP, dias seguidos, cenas completas).
+- Kit de networking: sua apresentação e uma DM prontas em inglês + frases prontas.
+- Sala ao vivo: clique em Criar sala, mande o código (ex.: K7Q-4MZ) ou o link
+  para o parceiro, e ele clica em Entrar. Áudio/vídeo direto entre os aparelhos,
+  com chat de texto e assuntos para a conversa. Não é gravado.
+  Se a sala não conectar (rede muito fechada ou serviço fora do ar), use o
+  "Modo manual" no fim da seção.
+
+SALA AO VIVO: O QUE PRECISA SABER
+- Precisa de internet. O serviço gratuito do PeerJS só apresenta os dois
+  aparelhos; a conversa em si vai direto de um para o outro.
+- Para o parceiro entrar por LINK, o BreakVerso precisa estar publicado num site
+  (ex.: GitHub Pages). Coloque o endereço em dados.js, no campo siteUrl.
+  Sem site publicado, mande o CÓDIGO: a outra pessoa abre o BreakVerso
+  (pelo ZIP) e digita o código em Entrar numa sala.
+- Em redes muito fechadas pode ser preciso um servidor TURN (campo iceServers
+  em dados.js).
+
+ONDE EDITAR (pasta dist)
+- dados.js   -> conteúdo (cenas, glossário, frases, exercícios) e configurações
+- index.html -> telas      - style.css -> visual      - app.js -> funcionamento
+- sw.js      -> modo offline (aumente o número em CACHE ao publicar mudanças)
+- peerjs.min.js -> biblioteca de chamadas PeerJS (licença MIT), não editar
+Se criar um ARQUIVO NOVO em dist, inclua o nome dele em ROUTES no servidor.py
+e na lista FILES do sw.js.
+
+O progresso fica no navegador de cada aparelho.
+IA opcional: no Chrome com IA local disponível, aparece "Ativar tutora com IA
+local" na aba Conversar. Sem ela, a prática guiada funciona normalmente.
