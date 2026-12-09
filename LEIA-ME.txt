@@ -1,4 +1,4 @@
-BreakVerso | Inglês na Prática para b-boys e b-girls (versão 3)
+BreakVerso | Inglês na Prática para b-boys e b-girls (versão 4)
 
 COMO ABRIR
 1. No Windows, extraia todo o ZIP.
@@ -7,6 +7,15 @@ COMO ABRIR
 3. Mantenha a janela do iniciador aberta. Use Ctrl+C para encerrar.
 4. Opcional: clique em "Instalar app" no topo (Chrome/Edge) para ter o BreakVerso
    como aplicativo. Depois da primeira visita, a prática funciona até sem internet.
+
+IDIOMA
+- Botão PT/EN no topo. Quem tem o navegador em outra língua já abre em inglês,
+  então o parceiro estrangeiro entende a Sala ao vivo e o Kit. Link direto em
+  inglês: acrescente ?lang=en ao endereço.
+
+SITE PUBLICADO
+- Endereço: https://wagnernascimenttoo.github.io/breakverso/ (depois de publicado)
+- Todo envio para o repositório "breakverso" no GitHub atualiza o site sozinho.
 
 O QUE TEM NO APP
 - Sala de treino (abas): Conversar (12 cenas), Glossário com quiz, Verbos,
@@ -30,6 +39,7 @@ SALA AO VIVO: O QUE PRECISA SABER
 
 ONDE EDITAR (pasta dist)
 - dados.js   -> conteúdo (cenas, glossário, frases, exercícios) e configurações
+- i18n.js    -> textos da interface em inglês
 - index.html -> telas      - style.css -> visual      - app.js -> funcionamento
 - sw.js      -> modo offline (aumente o número em CACHE ao publicar mudanças)
 - peerjs.min.js -> biblioteca de chamadas PeerJS (licença MIT), não editar
