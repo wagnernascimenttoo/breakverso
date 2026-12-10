@@ -91,6 +91,7 @@
     </div>
     <div class="tabs" role="tablist" aria-label="Modos de prática">
       <button role="tab" id="tab-chat" aria-controls="chat" data-tab="chat"><svg class="ic"><use href="#i-chat"/></svg>Conversar</button>
+      <button role="tab" id="tab-pron" aria-controls="pron" data-tab="pron"><svg class="ic"><use href="#i-mic"/></svg>Pronúncia</button>
       <button role="tab" id="tab-glossary" aria-controls="glossary" data-tab="glossary"><svg class="ic"><use href="#i-book"/></svg>Glossário</button>
       <button role="tab" id="tab-verbs" aria-controls="verbs" data-tab="verbs"><svg class="ic"><use href="#i-pen"/></svg>Verbos</button>
       <button role="tab" id="tab-media" aria-controls="media" data-tab="media"><svg class="ic"><use href="#i-image"/></svg>Fotos e vídeos</button>
@@ -117,10 +118,27 @@
           <button class="ghost sm" id="hint"><svg class="ic"><use href="#i-bulb"/></svg>Dica</button>
           <button class="ghost sm" id="listen"><svg class="ic"><use href="#i-volume"/></svg>Ouvir exemplo</button>
           <button class="ghost sm" id="dictate"><svg class="ic"><use href="#i-mic"/></svg>Responder por voz</button>
+          <button class="ghost sm" id="pronHere"><svg class="ic"><use href="#i-mic"/></svg>Treinar pronúncia</button>
           <button class="ghost sm" id="restartScene"><svg class="ic"><use href="#i-refresh"/></svg>Recomeçar</button>
         </div>
         <p id="variant" class="muted small"></p>
         <p id="speechStatus" role="status" class="muted small"></p>
+      </div>
+
+      <div id="pron" role="tabpanel" aria-labelledby="tab-pron" tabindex="0" hidden>
+        <div class="row between">
+          <label class="field">Frases de <select id="pronSource"><option value="scenes">Cenas</option><option value="phrases">Networking</option><option value="glossary">Glossário</option></select></label>
+          <span class="chip" id="pronBest" title="Melhor nota nesta frase"></span>
+        </div>
+        <p class="muted small">Ouça, aperte o microfone e fale a frase em inglês. O app mostra palavra por palavra o que saiu claro.</p>
+        <p id="pronTarget" class="pron-target" lang="en"></p>
+        <div class="row pron-actions">
+          <button class="ghost" id="pronListen"><svg class="ic"><use href="#i-volume"/></svg>Ouvir</button>
+          <button class="primary mic-big" id="pronMic" aria-pressed="false"><svg class="ic"><use href="#i-mic"/></svg><span id="pronMicLabel">Falar agora</span></button>
+          <button class="ghost" id="pronNext">Próxima frase <svg class="ic"><use href="#i-arrow"/></svg></button>
+        </div>
+        <div id="pronResult" class="pron-result" aria-live="polite"></div>
+        <p class="muted small" id="pronNote">Funciona no Chrome, Edge e Safari. O áudio é processado pelo serviço de voz do navegador.</p>
       </div>
 
       <div id="glossary" role="tabpanel" aria-labelledby="tab-glossary" tabindex="0" hidden>

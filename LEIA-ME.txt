@@ -20,6 +20,7 @@ SITE PUBLICADO
 O QUE TEM NO APP
 - Sala de treino (abas): Conversar (12 cenas), Glossário com quiz, Verbos,
   Fotos e vídeos, Progresso (XP, dias seguidos, cenas completas).
+- Pronúncia: fale a frase e veja palavra por palavra o que saiu claro (Chrome, Edge, Safari).
 - Kit de networking: sua apresentação e uma DM prontas em inglês + frases prontas.
 - Sala ao vivo: clique em Criar sala, mande o código (ex.: K7Q-4MZ) ou o link
   para o parceiro, e ele clica em Entrar. Áudio/vídeo direto entre os aparelhos,

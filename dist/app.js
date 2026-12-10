@@ -58,7 +58,7 @@ async function copyText(text){
 }
 
 /* ---------- Abas ---------- */
-const tabs = ['chat','glossary','verbs','media','progress'];
+const tabs = ['chat','pron','glossary','verbs','media','progress'];
 function show(tab, focus=true){
   if(!tabs.includes(tab)) tab='chat';
   for(const id of tabs){
@@ -289,6 +289,90 @@ el('verbForm').onsubmit=e=>{
   el('verbResult').className=good?'ok':'bad'; record(question,good);
 };
 renderVerb();
+
+
+/* ---------- Pronúncia ---------- */
+const NUM=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+const CONTR={"i'm":"i am","you're":"you are","we're":"we are","they're":"they are","it's":"it is","that's":"that is","what's":"what is","let's":"let us","don't":"do not","doesn't":"does not","didn't":"did not","isn't":"is not","aren't":"are not","can't":"cannot","won't":"will not","i've":"i have","we've":"we have","you've":"you have","i'll":"i will","we'll":"we will","you'll":"you will","i'd":"i would","we'd":"we would","you'd":"you would","there's":"there is","here's":"here is","lets":"let us","im":"i am","dont":"do not","cant":"cannot","didnt":"did not","doesnt":"does not","isnt":"is not","ive":"i have","youre":"you are","whats":"what is","thats":"that is"};
+function pronWords(text){
+  const base=String(text).toLowerCase().replace(/[’‘`´]/g,"'").replace(/p\.m\./g,'pm').replace(/a\.m\./g,'am')
+    .replace(/@/g,' ').replace(/[^a-z0-9'\s-]/g,' ').replace(/-/g,' ');
+  return base.split(/\s+/).filter(Boolean).flatMap(w=>{
+    w=w.replace(/^'+|'+$/g,'');
+    if(CONTR[w]) return CONTR[w].split(' ');
+    const n=NUM.indexOf(w); if(n>=0) return [String(n)];
+    if(w==='cannot') return ['cannot'];
+    return w?[w]:[];
+  }).map(w=>w==='can'?'can':w);
+}
+/* Mostra quais palavras do alvo apareceram na fala (maior subsequência comum) */
+function pronCompare(target, spoken){
+  const display=String(target).replace(/_{2,}/g,'').split(/\s+/).filter(Boolean);
+  const keys=display.map(w=>pronWords(w)); // cada palavra exibida pode virar 1+ chaves
+  const flat=[]; keys.forEach((k,i)=>k.forEach(x=>flat.push({x,i})));
+  const sp=pronWords(spoken);
+  const n=flat.length,m=sp.length, dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--) for(let j=m-1;j>=0;j--) dp[i][j]=flat[i].x===sp[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const hit=new Array(n).fill(false); for(let i=0,j=0;i<n&&j<m;){ if(flat[i].x===sp[j]){hit[i]=true;i++;j++;} else if(dp[i+1][j]>=dp[i][j+1]) i++; else j++; }
+  const okWord=display.map((_,di)=>{ const parts=flat.map((f,k)=>[f,k]).filter(([f])=>f.i===di); return !parts.length || parts.every(([,k])=>hit[k]); });
+  const scored=flat.length?Math.round(hit.filter(Boolean).length/flat.length*100):0;
+  return {display, okWord, score:scored};
+}
+const pronPools={
+  scenes:()=>Object.values(scenes).flatMap(s=>s.turns.flatMap(t=>[t.full,t.model])),
+  phrases:()=>Object.values(phrases).flat().map(([en])=>en).filter(t=>!t.includes('___')),
+  glossary:()=>allTerms.map(t=>t.ex)
+};
+state.pron ??= {};
+let pronTarget='', pronRec=null;
+function setPron(text){
+  pronTarget=text; el('pronTarget').textContent=text; el('pronResult').replaceChildren();
+  const best=state.pron[text]; el('pronBest').textContent=best!=null?L('Sua melhor nota: ','Your best: ')+best+'%':''; el('pronBest').hidden=best==null;
+}
+function nextPron(){
+  const pool=pronPools[el('pronSource').value]();
+  let t; do{ t=pool[Math.floor(Math.random()*pool.length)]; }while(pool.length>1&&t===pronTarget);
+  setPron(t);
+}
+el('pronSource').onchange=nextPron;
+el('pronNext').onclick=nextPron;
+el('pronListen').onclick=()=>speak(pronTarget);
+function showPron(result, heard){
+  const {display,okWord,score}=result;
+  const msg=score>=90?L('Perfeito! Saiu muito claro.','Perfect! Very clear.'):score>=70?L('Muito bom! Repita as palavras em vermelho.','Great! Practice the words in red.'):L('Vamos de novo: ouça e repita devagar as palavras em vermelho.','Try again: listen and slowly repeat the words in red.');
+  el('pronResult').replaceChildren(
+    make('div',{className:'pron-score'},make('b',{textContent:score+'%'}),make('span',{textContent:msg})),
+    make('div',{className:'pron-words',lang:'en'},...display.map((w,i)=>make('span',{className:okWord[i]?'hit':'miss',textContent:w}))),
+    make('p',{className:'heard',textContent:L('O app entendeu: ','The app heard: ')+'“'+heard+'”'})
+  );
+  const prev=state.pron[pronTarget]; if(prev==null||score>prev){ state.pron[pronTarget]=score; save(); }
+  record(L('Pronúncia: ','Pronunciation: ')+pronTarget, score>=70, score>=90?15:score>=70?10:3);
+  el('pronBest').textContent=L('Sua melhor nota: ','Your best: ')+state.pron[pronTarget]+'%'; el('pronBest').hidden=false;
+}
+el('pronMic').onclick=()=>{
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Recognition){ toast(L('Seu navegador não reconhece voz. Use o Chrome, o Edge ou o Safari.','Your browser has no speech recognition. Use Chrome, Edge or Safari.')); return; }
+  if(pronRec){ pronRec.stop(); return; }
+  const r=new Recognition(); pronRec=r;
+  r.lang=state.dialect==='uk'?'en-GB':'en-US'; r.interimResults=false; r.maxAlternatives=5; r.continuous=false;
+  const stop=()=>{ pronRec=null; el('pronMic').classList.remove('on'); el('pronMic').setAttribute('aria-pressed','false'); el('pronMicLabel').textContent=L('Falar agora','Speak now'); };
+  r.onresult=e=>{
+    const alts=[...e.results[0]].map(a=>a.transcript);
+    let best=null,heard=alts[0]||'';
+    for(const a of alts){ const c=pronCompare(pronTarget,a); if(!best||c.score>best.score){best=c;heard=a;} }
+    showPron(best,heard);
+  };
+  r.onerror=e=>{ toast(e.error==='not-allowed'||e.error==='service-not-allowed'?L('Microfone bloqueado. Libere no cadeado da barra de endereço.','Microphone blocked. Allow it from the lock icon in the address bar.'):e.error==='no-speech'?L('Não ouvi nada. Fale mais perto do microfone.','I heard nothing. Speak closer to the mic.'):L('Não deu para reconhecer agora. Tente de novo.','Could not recognize now. Try again.')); };
+  r.onend=stop;
+  try{ r.start(); el('pronMic').classList.add('on'); el('pronMic').setAttribute('aria-pressed','true'); el('pronMicLabel').textContent=L('Ouvindo… toque para parar','Listening… tap to stop'); }
+  catch{ stop(); }
+};
+el('pronHere').onclick=()=>{
+  const all=turns(); let t;
+  if(step>=all.length*2) t=all[all.length-1].model; else { const turn=all[Math.floor(step/2)]; t=step%2===0?turn.full:turn.model; }
+  el('pronSource').value='scenes'; setPron(t); show('pron');
+};
+nextPron();
 
 /* ---------- Progresso ---------- */
 function progress(){

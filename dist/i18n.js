@@ -12,6 +12,15 @@ const LANG = (() => {
 const L = (pt, en) => LANG === 'en' ? en : pt;
 
 const EN = {
+  'Pronúncia': 'Pronunciation',
+  'Treinar pronúncia': 'Practice pronunciation',
+  'Frases de': 'Phrases from',
+  'Cenas': 'Scenes',
+  'Melhor nota nesta frase': 'Best score for this phrase',
+  'Ouça, aperte o microfone e fale a frase em inglês. O app mostra palavra por palavra o que saiu claro.': 'Listen, press the mic and say the phrase in English. The app shows word by word what came out clear.',
+  'Falar agora': 'Speak now',
+  'Próxima frase': 'Next phrase',
+  'Funciona no Chrome, Edge e Safari. O áudio é processado pelo serviço de voz do navegador.': 'Works in Chrome, Edge and Safari. Audio is processed by the browser’s speech service.',
   'BreakVerso | Inglês na Prática para b-boys e b-girls': 'BreakVerso | Breaking culture, across languages',
   'Pular para o conteúdo': 'Skip to content',
   'BreakVerso, início': 'BreakVerso, home',

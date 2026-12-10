@@ -1,6 +1,6 @@
 /* BreakVerso: deixa o app funcionando offline.
    Busca primeiro na rede (assim suas edições aparecem ao atualizar) e usa a cópia salva sem internet. */
-const CACHE = 'breakverso-v4-1';
+const CACHE = 'breakverso-v4-2';
 const FILES = ['./', 'index.html', 'style.css', 'dados.js', 'i18n.js', 'app.js', 'peerjs.min.js', 'hero.webp',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png'];
 self.addEventListener('install', e => {
