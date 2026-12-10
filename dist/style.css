@@ -304,3 +304,9 @@ input[type=file]{width:100%;max-width:100%;font-size:.85rem}
 .check input{margin-top:4px;flex:none}
 #muralDialog{max-width:640px}
 #muralDialog .form-grid{margin-top:8px}
+
+/* Revisão */
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--pink);color:#fff;font-size:.72rem;font-weight:800;margin-left:2px}
+.srs-stats{font-weight:600}
+.srs-card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:10px}
+.pre{white-space:pre-wrap}

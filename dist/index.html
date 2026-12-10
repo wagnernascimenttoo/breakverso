@@ -92,6 +92,7 @@
     </div>
     <div class="tabs" role="tablist" aria-label="Modos de prática">
       <button role="tab" id="tab-chat" aria-controls="chat" data-tab="chat"><svg class="ic"><use href="#i-chat"/></svg>Conversar</button>
+      <button role="tab" id="tab-srs" aria-controls="srs" data-tab="srs"><svg class="ic"><use href="#i-refresh"/></svg>Revisão <span class="badge" id="srsCount" hidden>0</span></button>
       <button role="tab" id="tab-pron" aria-controls="pron" data-tab="pron"><svg class="ic"><use href="#i-mic"/></svg>Pronúncia</button>
       <button role="tab" id="tab-glossary" aria-controls="glossary" data-tab="glossary"><svg class="ic"><use href="#i-book"/></svg>Glossário</button>
       <button role="tab" id="tab-verbs" aria-controls="verbs" data-tab="verbs"><svg class="ic"><use href="#i-pen"/></svg>Verbos</button>
@@ -124,6 +125,19 @@
         </div>
         <p id="variant" class="muted small"></p>
         <p id="speechStatus" role="status" class="muted small"></p>
+      </div>
+
+      <div id="srs" role="tabpanel" aria-labelledby="tab-srs" tabindex="0" hidden>
+        <p class="muted small">O que você erra nas outras abas entra aqui. Acertou, a revisão fica mais espaçada (1, 3, 7, 16 e 35 dias). Errou, volta para o começo.</p>
+        <p id="srsStats" class="srs-stats"></p>
+        <p id="srsEmpty" class="output" hidden></p>
+        <div id="srsCard" class="srs-card" hidden>
+          <span class="tag" id="srsLabel"></span>
+          <p id="srsPrompt" class="big" lang="en"></p>
+          <form id="srsForm" class="composer"><label for="srsReply" class="sr">Sua resposta</label><input id="srsReply" autocomplete="off" placeholder="Responda em inglês" lang="en"><button class="primary">Conferir</button></form>
+          <p id="srsResult" role="status" class="pre"></p>
+          <div class="row"><button class="ghost sm" id="srsListen" type="button"><svg class="ic"><use href="#i-volume"/></svg>Ouvir</button><button class="ghost sm" id="srsNext" type="button">Próximo <svg class="ic"><use href="#i-arrow"/></svg></button></div>
+        </div>
       </div>
 
       <div id="pron" role="tabpanel" aria-labelledby="tab-pron" tabindex="0" hidden>

@@ -12,6 +12,11 @@ const LANG = (() => {
 const L = (pt, en) => LANG === 'en' ? en : pt;
 
 const EN = {
+  'Revisão': 'Review',
+  'O que você erra nas outras abas entra aqui. Acertou, a revisão fica mais espaçada (1, 3, 7, 16 e 35 dias). Errou, volta para o começo.': 'What you miss in the other tabs lands here. Get it right and the next review is further away (1, 3, 7, 16 and 35 days). Miss it and it starts over.',
+  'Sua resposta': 'Your answer',
+  'Responda em inglês': 'Answer in English',
+  'Próximo': 'Next',
   'Mural': 'Board',
   'Comunidade': 'Community',
   'Mural de parceiros': 'Partner board',

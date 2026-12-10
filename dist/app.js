@@ -58,14 +58,14 @@ async function copyText(text){
 }
 
 /* ---------- Abas ---------- */
-const tabs = ['chat','pron','glossary','verbs','media','progress'];
+const tabs = ['chat','srs','pron','glossary','verbs','media','progress'];
 function show(tab, focus=true){
   if(!tabs.includes(tab)) tab='chat';
   for(const id of tabs){
     const on=id===tab, btn=el('tab-'+id);
     el(id).hidden=!on; btn.setAttribute('aria-selected',on); btn.tabIndex=on?0:-1;
   }
-  state.last=tab; save(); if(tab==='progress') progress();
+  state.last=tab; save(); if(tab==='progress') progress(); if(tab==='srs') queueMicrotask(()=>srsRender());
   if(focus) el('tab-'+tab).focus({preventScroll:true});
 }
 document.querySelectorAll('[role=tab]').forEach(b=>{
@@ -164,7 +164,7 @@ el('chatForm').onsubmit=async e=>{
   try{
     if(step%2===0){
       const good=[normalize(turn.full),normalize(blankOf(turn))].includes(normalize(value));
-      record(state.scene+': '+turn.full,good);
+      record(state.scene+': '+turn.full,good); srsMark('fill|'+state.scene+'|'+Math.floor(step/2),good);
       if(good){ await tutor('Boa! ✓ '+turn.full,'good'); step++; updateBar(); await tutor(turn.ask,'','Na cena'); }
       else await tutor('Quase. A frase certa é:\n'+turn.full+'\nEscreva de novo para fixar.','fix');
     }else{
@@ -273,7 +273,7 @@ el('quizForm').onsubmit=e=>{
   const good=options.includes(value) || normalize(quizTerm.term)===value;
   el('quizResult').textContent=(good?L('✓ Isso! ','✓ Right! '):L('Resposta: ','Answer: ')+quizTerm.term+'. ')+L('Exemplo: ','Example: ')+quizTerm.ex;
   el('quizResult').className=good?'ok':'bad';
-  record('Glossário: '+quizTerm.term,good);
+  record('Glossário: '+quizTerm.term,good); srsMark('gloss|'+quizTerm.term,good);
 };
 renderGloss(); nextQuiz();
 
@@ -286,7 +286,7 @@ el('nextVerb').onclick=()=>{verbIndex=(verbIndex+1)%exercises[el('tense').value]
 el('verbForm').onsubmit=e=>{
   e.preventDefault(); const [question,...answers]=currentVerb(), good=answers.some(x=>normalize(x)===normalize(el('verbReply').value));
   el('verbResult').textContent=good?'✓ Acertou! Passe para o próximo.':'Ainda não. A resposta esperada é: '+answers[0]+'.';
-  el('verbResult').className=good?'ok':'bad'; record(question,good);
+  el('verbResult').className=good?'ok':'bad'; record(question,good); srsMark('verb|'+el('tense').value+'|'+verbIndex,good);
 };
 renderVerb();
 
@@ -373,6 +373,67 @@ el('pronHere').onclick=()=>{
   el('pronSource').value='scenes'; setPron(t); show('pron');
 };
 nextPron();
+
+
+/* ---------- Revisão espaçada (caixas de Leitner) ---------- */
+/* Errou: volta para a caixa 1 e aparece hoje. Acertou: sobe de caixa e só volta depois de 1, 3, 7, 16 e 35 dias. */
+const SRS_DAYS=[0,1,3,7,16,35];
+const DAY=86400000;
+state.srs ??= {};
+const startOfDay=(t=Date.now())=>{ const d=new Date(t); d.setHours(0,0,0,0); return d.getTime(); };
+function srsMark(key,good){
+  const it=state.srs[key];
+  if(!it){ if(good) return; state.srs[key]={box:1,due:startOfDay()}; }
+  else if(good){ it.box=Math.min(it.box+1,SRS_DAYS.length); it.due=startOfDay()+SRS_DAYS[it.box-1]*DAY; }
+  else { it.box=1; it.due=startOfDay(); }
+  save(); srsBadge();
+}
+function srsItem(key){
+  const [type,a,b]=key.split('|');
+  if(type==='gloss'){ const t=allTerms.find(x=>x.term===a); if(!t) return null;
+    return {label:L('Glossário','Glossary'),prompt:L('Qual é o termo em inglês para: “','English term for: “')+t.pt+'”?',answers:t.term.split(' / ').concat(t.term),extra:t.ex}; }
+  if(type==='verb'){ const e=exercises[a]?.[+b]; if(!e) return null; const [q,...ans]=e;
+    return {label:L('Verbos','Verbs'),prompt:q,answers:ans,extra:''}; }
+  if(type==='fill'){ const t=scenes[a]?.turns[+b]; if(!t) return null;
+    return {label:a,prompt:L('Complete: ','Complete: ')+t.fill,answers:[t.full,blankOf(t)],extra:t.full}; }
+  return null;
+}
+const srsDue=()=>Object.entries(state.srs).filter(([k,v])=>v.due<=Date.now()&&srsItem(k)).sort((x,y)=>x[1].box-y[1].box||x[1].due-y[1].due).map(([k])=>k);
+let srsCur=null, srsAnswered=false;
+function srsBadge(){
+  const n=srsDue().length, b=el('srsCount');
+  b.textContent=n; b.hidden=!n;
+}
+function srsRender(){
+  const due=srsDue(), learned=Object.values(state.srs).filter(v=>v.box>=5).length, total=Object.keys(state.srs).length;
+  el('srsStats').textContent=L('Para revisar hoje: ','Due today: ')+due.length+' · '+L('Na sua lista: ','In your list: ')+total+' · '+L('Já fixadas: ','Mastered: ')+learned;
+  srsAnswered=false; el('srsResult').textContent=''; el('srsResult').className=''; el('srsReply').value='';
+  if(!due.length){
+    srsCur=null; el('srsCard').hidden=true; el('srsEmpty').hidden=false;
+    el('srsEmpty').textContent=total?L('Tudo revisado por hoje! 🎉 Volte amanhã: o que você acertou aparece de novo em alguns dias para não esquecer.','All done for today! 🎉 Come back tomorrow: what you got right comes back in a few days so you don’t forget.')
+      :L('Sua lista está vazia. Pratique nas abas Conversar, Glossário e Verbos: tudo que você errar entra aqui para revisar nos próximos dias.','Your list is empty. Practice in Role-play, Glossary and Verbs: anything you miss comes here for review.');
+    srsBadge(); return;
+  }
+  srsCur=due[0]; const it=srsItem(srsCur);
+  el('srsEmpty').hidden=true; el('srsCard').hidden=false;
+  el('srsLabel').textContent=it.label+' · '+L('caixa ','box ')+state.srs[srsCur].box+'/'+SRS_DAYS.length;
+  el('srsPrompt').textContent=it.prompt; el('srsReply').focus({preventScroll:true});
+  srsBadge();
+}
+el('srsForm').onsubmit=e=>{
+  e.preventDefault();
+  if(srsAnswered){ srsRender(); return; }
+  const it=srsItem(srsCur); if(!it) return srsRender();
+  const v=normalize(el('srsReply').value), good=it.answers.some(a=>normalize(a)===v);
+  srsAnswered=true; srsMark(srsCur,good); record(L('Revisão: ','Review: ')+it.prompt,good,good?12:2);
+  el('srsResult').className=good?'ok':'bad';
+  el('srsResult').textContent=(good?L('✓ Isso! Volta daqui a ','✓ Right! Back in ')+SRS_DAYS[state.srs[srsCur].box-1]+L(' dia(s).',' day(s).'):L('Resposta: ','Answer: ')+it.answers[0]+L('. Vai aparecer de novo hoje.','. It will come back today.'))+(it.extra&&it.extra!==it.answers[0]?'\n'+it.extra:'');
+  el('srsNext').focus();
+};
+el('srsNext').onclick=srsRender;
+el('srsListen').onclick=()=>{ const it=srsItem(srsCur); if(it) speak(srsAnswered?it.answers[0]:it.prompt.replace(/^[^:]*: /,'')); };
+el('tab-srs').addEventListener('click',srsRender);
+srsBadge();
 
 /* ---------- Progresso ---------- */
 function progress(){
