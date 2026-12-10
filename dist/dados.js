@@ -275,7 +275,7 @@ BV.exercises = {
 BV.config = {
   siteUrl: 'https://wagnernascimenttoo.github.io/breakverso/',
   supabaseUrl: 'https://lywxcfiyvinsflsvapln.supabase.co',   /* ex.: https://abcdxyz.supabase.co */
-  supabaseKey: '',   /* chave anon public (feita para ficar no site) */
+  supabaseKey: 'sb_publishable_mzoyC2xz0d2s92jGJtMdbw_UXp9XKw9',   /* chave anon public (feita para ficar no site) */
   peerServer: null,
   iceServers: [
     {urls: 'stun:stun.l.google.com:19302'},
