@@ -287,3 +287,20 @@ input[type=file]{width:100%;max-width:100%;font-size:.85rem}
 .pron-score{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .pron-score b{font-size:2rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .heard{color:var(--sub);font-size:.92rem;overflow-wrap:anywhere}
+
+/* Mural */
+.mural{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
+.mural li{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0;overflow-wrap:anywhere;transition:border-color .15s,transform .15s}
+.mural li:hover{border-color:var(--line2);transform:translateY(-2px)}
+.mural .who{display:flex;gap:12px;align-items:center}
+.mural .avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--grad);color:#170d24;flex:none}
+.mural h3{margin:0;font-size:1.05rem}
+.mural .meta{color:var(--sub);font-size:.88rem}
+.mural .tags{display:flex;flex-wrap:wrap;gap:6px}
+.mural .tags span{font-size:.78rem;padding:3px 9px;border-radius:99px;background:#ffffff0d;border:1px solid var(--line);color:var(--sub)}
+.mural .bio{margin:0;color:var(--ink);font-size:.95rem}
+.mural .row{margin-top:auto;padding-top:6px}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:.92rem}
+.check input{margin-top:4px;flex:none}
+#muralDialog{max-width:640px}
+#muralDialog .form-grid{margin-top:8px}

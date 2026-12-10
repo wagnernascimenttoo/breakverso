@@ -274,6 +274,8 @@ BV.exercises = {
             {urls:'turn:SEU_SERVIDOR:3478', username:'USUARIO', credential:'SENHA'} */
 BV.config = {
   siteUrl: 'https://wagnernascimenttoo.github.io/breakverso/',
+  supabaseUrl: 'https://lywxcfiyvinsflsvapln.supabase.co',   /* ex.: https://abcdxyz.supabase.co */
+  supabaseKey: '',   /* chave anon public (feita para ficar no site) */
   peerServer: null,
   iceServers: [
     {urls: 'stun:stun.l.google.com:19302'},

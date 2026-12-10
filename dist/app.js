@@ -86,7 +86,7 @@ el('statScenes').textContent=Object.keys(scenes).length;
 const navLinks=[...document.querySelectorAll('nav a')];
 if('IntersectionObserver' in window){
   const io=new IntersectionObserver(entries=>entries.forEach(en=>{ if(en.isIntersecting) navLinks.forEach(a=>a.classList.toggle('active',a.hash==='#'+en.target.id)); }),{rootMargin:'-45% 0px -50% 0px'});
-  ['praticar','kit','sala'].forEach(id=>io.observe(el(id)));
+  ['praticar','kit','mural','sala'].forEach(id=>io.observe(el(id)));
 }
 
 /* ---------- Perfil ---------- */
@@ -679,6 +679,84 @@ el('apply').onclick=manual(async()=>{
   await rawPC.setRemoteDescription(decode('answer')); setLive(L('Conectando…','Connecting…'));
 });
 el('copyCode').onclick=()=>{ if(!el('outgoing').value){ toast(L('Crie ou aceite um convite primeiro.','Create or accept an invite first.')); return; } copyText(el('outgoing').value); };
+
+
+/* ---------- Mural de parceiros (Supabase) ---------- */
+const SB=config.supabaseUrl&&config.supabaseKey ? {url:config.supabaseUrl.replace(/\/+$/,''), key:config.supabaseKey} : null;
+const sbHeaders=()=>({apikey:SB.key, ...(SB.key.startsWith('eyJ')?{Authorization:'Bearer '+SB.key}:{}), 'Content-Type':'application/json'});
+let partners=[];
+const LANGS={english:['english','inglês','ingles','inglés','eng'],portugu:['portugu'],spanish:['spanish','espanhol','español','espanol']};
+const handleOf=v=>String(v||'').trim().replace(/^@/,'').replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/\/.*$/,'');
+async function loadPartners(){
+  el('muralStatus').textContent=L('Carregando…','Loading…');
+  try{
+    const r=await fetch(SB.url+'/rest/v1/partners?select=*&order=created_at.desc&limit=200',{headers:sbHeaders()});
+    if(!r.ok) throw new Error(r.status);
+    partners=await r.json(); renderPartners();
+  }catch{ el('muralStatus').textContent=L('Não deu para carregar o mural agora. Confira a internet.','Could not load the board right now. Check your internet.'); }
+}
+function renderPartners(){
+  const q=normalize(el('muralSearch').value), lang=el('muralLang').value;
+  const list=partners.filter(p=>{
+    const hay=normalize([p.name,p.city,p.country,p.crew,p.speaks,p.wants,p.bio].join(' '));
+    const want=normalize(p.speaks||'');
+    return (!q||hay.includes(q)) && (!lang||LANGS[lang].some(w=>want.includes(w)));
+  });
+  el('muralStatus').textContent=partners.length ? list.length+L(' breaker(s) no mural',' breaker(s) on the board') : L('Ninguém publicou ainda. Seja o primeiro!','Nobody has posted yet. Be the first!');
+  el('muralList').replaceChildren(...list.map(p=>{
+    const h=handleOf(p.instagram);
+    const ig=make('a',{className:'btn ghost sm',href:'https://instagram.com/'+encodeURIComponent(h),target:'_blank',rel:'noopener noreferrer',textContent:'@'+h});
+    const call=make('button',{className:'primary sm',type:'button'},icon('video'),document.createTextNode(L('Chamar para a sala','Invite to a room')));
+    call.onclick=()=>inviteFromBoard(h);
+    const tags=[LANG==='en'&&EN[p.level]?EN[p.level]:p.level,p.speaks&&L('Fala: ','Speaks: ')+p.speaks,p.wants&&L('Quer: ','Wants: ')+p.wants,p.availability].filter(Boolean);
+    return make('li',{},
+      make('div',{className:'who'},make('span',{className:'avatar',textContent:(p.name||'?').replace(/^b-?(boy|girl)\s*/i,'').slice(0,1).toUpperCase()||'B'}),
+        make('div',{},make('h3',{textContent:p.name}),make('div',{className:'meta',textContent:[p.city,p.country].filter(Boolean).join(', ')+(p.crew?' · '+p.crew:'')}))),
+      make('div',{className:'tags'},...tags.map(t=>make('span',{textContent:t}))),
+      p.bio?make('p',{className:'bio',textContent:p.bio}):'',
+      make('div',{className:'row'},call,ig));
+  }));
+}
+function inviteFromBoard(handle){
+  window.open('https://ig.me/m/'+encodeURIComponent(handle),'_blank','noopener');
+  if(peer&&roomCode){ copyText(roomInvite().text); toast(L('Convite da sua sala copiado. Cole na DM!','Your room invite is copied. Paste it in the DM!')); return; }
+  el('sala').scrollIntoView({behavior:reduceMotion?'auto':'smooth'});
+  toast(L('Crie sua sala aqui e mande o link na DM.','Create your room here and send the link in the DM.'));
+  el('createRoom').focus({preventScroll:true});
+}
+if(!SB){ el('muralOn').hidden=true; el('muralOff').hidden=false; }
+else{
+  let mt; el('muralSearch').oninput=()=>{clearTimeout(mt);mt=setTimeout(renderPartners,120);};
+  el('muralLang').onchange=renderPartners;
+  el('muralOpen').onclick=()=>{
+    const k=state.kit||{};
+    if(!el('mName').value) el('mName').value=k.inName||'';
+    if(!el('mInsta').value) el('mInsta').value=k.inInsta||'';
+    if(!el('mCity').value) el('mCity').value=k.inCity||'';
+    if(!el('mCrew').value) el('mCrew').value=k.inCrew||'';
+    if(LANG==='en'){ if(el('mCountry').value==='Brasil') el('mCountry').value=''; if(el('mSpeaks').value==='Português') el('mSpeaks').value='English'; if(el('mWants').value==='English') el('mWants').value='Português'; }
+    el('mStatus').textContent=''; el('muralDialog').showModal();
+  };
+  el('mCancel').onclick=()=>el('muralDialog').close();
+  el('muralForm').onsubmit=async e=>{
+    e.preventDefault();
+    const h=handleOf(el('mInsta').value);
+    if(!/^[A-Za-z0-9._]{1,30}$/.test(h)){ el('mStatus').textContent=L('Instagram inválido. Use só o @usuario.','Invalid Instagram. Use just your @username.'); return; }
+    if(state.lastPost && Date.now()-state.lastPost<20*3600*1000){ el('mStatus').textContent=L('Você já publicou hoje. Tente de novo amanhã.','You already posted today. Try again tomorrow.'); return; }
+    const v=id=>el(id).value.trim()||null;
+    const body={name:v('mName'),instagram:'@'+h,city:v('mCity'),country:v('mCountry'),crew:v('mCrew'),level:v('mLevel'),speaks:v('mSpeaks'),wants:v('mWants'),availability:v('mAvail'),bio:v('mBio')};
+    el('mSend').disabled=true; el('mStatus').textContent=L('Publicando…','Posting…');
+    try{
+      const r=await fetch(SB.url+'/rest/v1/partners',{method:'POST',headers:{...sbHeaders(),Prefer:'return=minimal'},body:JSON.stringify(body)});
+      if(!r.ok) throw new Error(r.status);
+      state.lastPost=Date.now(); save(); addXP(20);
+      el('muralDialog').close(); toast(L('Perfil publicado no mural!','Profile posted on the board!'),'xp'); loadPartners();
+    }catch{ el('mStatus').textContent=L('Não deu para publicar agora. Tente de novo em instantes.','Could not post right now. Try again in a moment.'); }
+    finally{ el('mSend').disabled=false; }
+  };
+  if('IntersectionObserver' in window){ const o=new IntersectionObserver(es=>{ if(es.some(x=>x.isIntersecting)){ o.disconnect(); loadPartners(); } },{rootMargin:'300px'}); o.observe(el('mural')); }
+  else loadPartners();
+}
 
 /* ---------- App instalável e offline ---------- */
 let installEvent=null;

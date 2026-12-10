@@ -54,6 +54,7 @@
     <nav aria-label="Principal">
       <a href="#praticar">Praticar</a>
       <a href="#kit">Networking</a>
+      <a href="#mural">Mural</a>
       <a href="#sala">Sala ao vivo</a>
     </nav>
     <div class="top-actions">
@@ -230,6 +231,27 @@
     </div>
   </section>
 
+  <section id="mural" class="section" aria-labelledby="muralTitle">
+    <div class="section-head">
+      <div><p class="eyebrow">Comunidade</p><h2 id="muralTitle">Mural de parceiros</h2></div>
+      <p class="muted">Breakers do Brasil e do mundo procurando parceiro para praticar idiomas. Encontre alguém, chame no Instagram e marquem uma Sala ao vivo.</p>
+    </div>
+    <div id="muralOff" class="panel" hidden><p class="muted">O mural está sendo preparado e abre em breve.</p></div>
+    <div id="muralOn">
+      <div class="panel">
+        <div class="row between">
+          <div class="row">
+            <label class="field grow">Buscar <input id="muralSearch" type="search" placeholder="cidade, país, crew…"></label>
+            <label class="field">Fala <select id="muralLang"><option value="">Qualquer idioma</option><option value="english">Inglês</option><option value="portugu">Português</option><option value="spanish">Espanhol</option></select></label>
+          </div>
+          <button class="primary" id="muralOpen"><svg class="ic"><use href="#i-users"/></svg>Publicar meu perfil</button>
+        </div>
+        <p id="muralStatus" class="muted small" role="status"></p>
+        <ul id="muralList" class="mural"></ul>
+      </div>
+    </div>
+  </section>
+
   <section id="sala" class="section" aria-labelledby="salaTitle">
     <div class="section-head">
       <div><p class="eyebrow">Ao vivo</p><h2 id="salaTitle">Sala ao vivo</h2></div>
@@ -309,6 +331,28 @@
 </footer>
 
 <div id="toasts" class="toasts" aria-live="polite"></div>
+
+<dialog id="muralDialog" aria-labelledby="muralDlgTitle">
+  <form id="muralForm">
+    <h2 id="muralDlgTitle">Publicar no mural</h2>
+    <p class="muted small">Seu perfil fica visível para qualquer pessoa por 60 dias. Publique só o que você quer que seja público.</p>
+    <div class="form-grid">
+      <label class="field">Nome de b-boy / b-girl *<input id="mName" required minlength="2" maxlength="40"></label>
+      <label class="field">Instagram *<input id="mInsta" required maxlength="31" placeholder="@seuperfil"></label>
+      <label class="field">Cidade<input id="mCity" maxlength="40"></label>
+      <label class="field">País<input id="mCountry" maxlength="40" value="Brasil"></label>
+      <label class="field">Crew<input id="mCrew" maxlength="40"></label>
+      <label class="field">Nível de inglês<select id="mLevel"><option>Iniciante</option><option>Intermediário</option><option>Avançado</option><option>Nativo</option></select></label>
+      <label class="field">Falo<input id="mSpeaks" maxlength="60" value="Português"></label>
+      <label class="field">Quero praticar<input id="mWants" maxlength="60" value="English"></label>
+    </div>
+    <label class="field">Quando posso (dias e horários)<input id="mAvail" maxlength="80" placeholder="Seg e qua à noite (horário de Brasília)"></label>
+    <label class="field">Sobre você<textarea id="mBio" maxlength="280" placeholder="Seu estilo, eventos que vai, o que quer trocar…"></textarea></label>
+    <label class="check"><input type="checkbox" id="mOk" required> Concordo em deixar esses dados públicos no mural.</label>
+    <p id="mStatus" class="small" role="status"></p>
+    <div class="row end"><button type="button" class="ghost" id="mCancel">Cancelar</button><button class="primary" id="mSend">Publicar</button></div>
+  </form>
+</dialog>
 
 <dialog id="profile" aria-labelledby="profileTitle">
   <form id="profileForm">
