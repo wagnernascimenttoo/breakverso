@@ -331,6 +331,22 @@ const EN = {
   'Cadastrar': 'Add',
   'Não existe mais ou lugar errado': 'No longer exists or wrong place',
   'Endereço de casa ou lugar privado': 'Home address or private place',
+  /* Agenda colaborativa */
+  '@seuperfil': '@yourprofile',
+  'Sugerir um evento': 'Suggest an event',
+  'Oceania': 'Oceania',
+  'Jam': 'Jam',
+  'A equipe confere cada evento antes de publicar, para evitar golpes. Mande o site ou o Instagram oficial do evento.': 'The team checks every event before publishing it, to avoid scams. Send the official website or Instagram of the event.',
+  'Nome do evento *': 'Event name *',
+  'Começa em *': 'Starts on *',
+  'Termina em *': 'Ends on *',
+  'A organização fala': 'Organizers speak',
+  'Site ou Instagram oficial *': 'Official website or Instagram *',
+  'Seu contato (opcional, não aparece no site)': 'Your contact (optional, not shown on the site)',
+  'e as informações são verdadeiras.': 'and the information is true.',
+  'Enviar para revisão': 'Send for review',
+  'Evento falso ou golpe': 'Fake event or scam',
+  'Data, local ou link errado': 'Wrong date, place or link',
 };
 
 /* ---------- Inglês -> espanhol ---------- */
@@ -839,6 +855,28 @@ const ES_UI = {
   'Too many new spots right now. Try again soon.': 'Demasiados spots nuevos ahora. Inténtalo de nuevo en un rato.',
   'Report spot': 'Denunciar spot',
   'You already reported this. Thanks!': 'Ya lo denunciaste. ¡Gracias!',
+  /* Agenda colaborativa */
+  '@yourprofile': '@tuperfil',
+  'Suggest an event': 'Sugerir un evento',
+  'Oceania': 'Oceanía',
+  'The team checks every event before publishing it, to avoid scams. Send the official website or Instagram of the event.': 'El equipo revisa cada evento antes de publicarlo, para evitar estafas. Envía el sitio web o el Instagram oficial del evento.',
+  'Event name *': 'Nombre del evento *',
+  'Starts on *': 'Empieza el *',
+  'Ends on *': 'Termina el *',
+  'Organizers speak': 'La organización habla',
+  'Official website or Instagram *': 'Sitio web o Instagram oficial *',
+  'Your contact (optional, not shown on the site)': 'Tu contacto (opcional, no aparece en el sitio)',
+  'and the information is true.': 'y la información es verdadera.',
+  'Send for review': 'Enviar para revisión',
+  'Fake event or scam': 'Evento falso o estafa',
+  'Wrong date, place or link': 'Fecha, lugar o enlace equivocado',
+  'Community submitted': 'Enviado por la comunidad',
+  'Report event': 'Denunciar evento',
+  'Check the dates: the event must be in the future and last up to 30 days.': 'Revisa las fechas: el evento debe ser futuro y durar hasta 30 días.',
+  'Invalid link. Paste the official website or Instagram of the event.': 'Enlace no válido. Pega el sitio web o el Instagram oficial del evento.',
+  'Event sent! It shows up in the calendar after review.': '¡Evento enviado! Aparece en la agenda después de la revisión.',
+  'This event was already suggested. Thanks!': 'Ese evento ya fue sugerido. ¡Gracias!',
+  'Too many suggestions right now. Try again soon.': 'Demasiadas sugerencias ahora. Inténtalo de nuevo en un rato.',
 };
 
 /* Troca os textos fixos da página. Listas com conteúdo (cenas, glossário, frases) ficam de fora. */

@@ -44,6 +44,10 @@ O QUE TEM NO APP
   motivo (inscrição, carta-convite para visto, hospedagem, agradecimento) e o
   app monta a mensagem para o organizador. Tem também frases para eventos.
   Para atualizar a lista, edite BV.events em dados.js.
+  Agenda colaborativa: o botão "Sugerir um evento" manda o evento para revisão.
+  Ele só aparece no site depois que você aprova: Supabase > Table Editor >
+  community_events > coluna approved = true (confira o site/Instagram antes).
+  3 denúncias tiram o evento da agenda. Exige rodar uma vez supabase/eventos.sql.
 - Spots de treino: mapa com praças, estúdios e treinos abertos cadastrados pela
   comunidade. Busca, filtro por tipo, "Perto de mim", "Como chegar" (Google Maps)
   e botão de denunciar (3 denúncias escondem o spot). Para cadastrar: "Cadastrar

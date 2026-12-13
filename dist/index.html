@@ -54,6 +54,7 @@
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></symbol>
   <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
 </svg>
 
@@ -277,7 +278,7 @@
     </div>
   </section>
 
-  <!-- ============ Agenda de eventos: lista, mensagem ao organizador e frases (dados em dados.js > BV.events; app.js, seção 17) ============ -->
+  <!-- ============ Agenda de eventos: lista, mensagem ao organizador e frases (dados em dados.js > BV.events + eventos aprovados da comunidade no Supabase; app.js, seção 17) ============ -->
   <section id="agenda" class="section" aria-labelledby="agendaTitle">
     <div class="section-head">
       <div><p class="eyebrow">Agenda</p><h2 id="agendaTitle">Eventos internacionais</h2></div>
@@ -286,7 +287,8 @@
     <div class="panel">
       <div class="row">
         <label class="field grow">Buscar <input id="evSearch" type="search" placeholder="cidade, país, evento…"></label>
-        <label class="field">Região <select id="evRegion"><option value="">Todas</option><option>Europa</option><option>Américas</option><option>Ásia</option><option>África</option></select></label>
+        <label class="field">Região <select id="evRegion"><option value="">Todas</option><option>Europa</option><option>Américas</option><option>Ásia</option><option>África</option><option>Oceania</option></select></label>
+        <button class="ghost" id="evSuggest" type="button" hidden><svg class="ic"><use href="#i-plus"/></svg>Sugerir um evento</button>
       </div>
       <p id="evStatus" class="muted small" role="status"></p>
       <ul id="evList" class="events"></ul>
@@ -471,10 +473,33 @@
   <form id="reportForm">
     <h2 id="reportTitle">Denunciar perfil</h2>
     <p class="muted small" id="reportWho"></p>
-    <label class="field">Motivo<select id="rReason"><option value="nao_existe" data-for="spot">Não existe mais ou lugar errado</option><option value="casa" data-for="spot">Endereço de casa ou lugar privado</option><option value="spam">Spam ou propaganda</option><option value="golpe">Golpe ou pedido de dinheiro</option><option value="ofensivo">Conteúdo ofensivo</option><option value="falso" data-for="partner">Perfil falso</option><option value="menor" data-for="partner">Menor de 13 anos</option><option value="dados">Dados pessoais expostos</option><option value="outro">Outro</option></select></label>
+    <label class="field">Motivo<select id="rReason"><option value="nao_existe" data-for="spot">Não existe mais ou lugar errado</option><option value="casa" data-for="spot">Endereço de casa ou lugar privado</option><option value="evento_falso" data-for="event">Evento falso ou golpe</option><option value="data_errada" data-for="event">Data, local ou link errado</option><option value="spam">Spam ou propaganda</option><option value="golpe" data-for="partner spot">Golpe ou pedido de dinheiro</option><option value="ofensivo">Conteúdo ofensivo</option><option value="falso" data-for="partner">Perfil falso</option><option value="menor" data-for="partner">Menor de 13 anos</option><option value="dados" data-for="partner spot">Dados pessoais expostos</option><option value="outro">Outro</option></select></label>
     <label class="field">Detalhes (opcional)<textarea id="rNote" maxlength="300"></textarea></label>
     <p id="rStatus" class="small" role="status"></p>
     <div class="row end"><button type="button" class="ghost" id="rCancel">Cancelar</button><button class="primary" id="rSend">Enviar denúncia</button></div>
+  </form>
+</dialog>
+
+<!-- Sugerir um evento para a agenda (tabela community_events no Supabase; só aparece depois de aprovado) -->
+<dialog id="eventDialog" aria-labelledby="eventDlgTitle">
+  <form id="eventForm">
+    <h2 id="eventDlgTitle">Sugerir um evento</h2>
+    <p class="muted small">A equipe confere cada evento antes de publicar, para evitar golpes. Mande o site ou o Instagram oficial do evento.</p>
+    <div class="form-grid">
+      <label class="field full">Nome do evento *<input id="eName" required minlength="3" maxlength="80"></label>
+      <label class="field">Começa em *<input id="eStart" type="date" required></label>
+      <label class="field">Termina em *<input id="eEnd" type="date" required></label>
+      <label class="field">Cidade *<input id="eCity" required minlength="2" maxlength="60"></label>
+      <label class="field">País *<input id="eCountry" required minlength="2" maxlength="60"></label>
+      <label class="field">Região<select id="eRegion"><option>Américas</option><option>Europa</option><option>Ásia</option><option>África</option><option>Oceania</option></select></label>
+      <label class="field">Tipo<select id="eKind"><option>Batalha</option><option>Festival</option><option>Workshops</option><option>Seletiva</option><option>Jam</option></select></label>
+      <label class="field">A organização fala<select id="eTalk"><option value="en">Inglês</option><option value="es">Espanhol</option><option value="pt">Português</option></select></label>
+      <label class="field">Site ou Instagram oficial *<input id="eUrl" required maxlength="200" placeholder="https://instagram.com/evento"></label>
+      <label class="field full">Seu contato (opcional, não aparece no site)<input id="eContact" maxlength="80" placeholder="@seuperfil"></label>
+    </div>
+    <label class="check"><input type="checkbox" id="eOk" required> <span>Tenho 13 anos ou mais, li as <a href="privacidade.html" target="_blank">regras e a privacidade</a> e as informações são verdadeiras.</span></label>
+    <p id="eStatus" class="small" role="status"></p>
+    <div class="row end"><button type="button" class="ghost" id="eCancel">Cancelar</button><button class="primary" id="eSend">Enviar para revisão</button></div>
   </form>
 </dialog>
 

@@ -723,13 +723,15 @@ function fillPhrases(catId, listId, groups) {
 fillPhrases('phraseCat', 'phraseList', phrases);
 
 /* =========================================================
-   17. Agenda de eventos internacionais e mensagem para o organizador
+   17. Agenda de eventos internacionais (fixos + sugeridos pela comunidade) e mensagem para o organizador
    ========================================================= */
 const evDate = d => new Date(d + 'T12:00:00');
 /* Período do evento escrito no idioma (ex.: 18–25 de jul. de 2027) */
 const evRange = (e, locale, opts) => new Intl.DateTimeFormat(locale, opts).formatRange(evDate(e.start), evDate(e.end));
 const evToday = dayKey();
-const events = BV.events.filter(e => e.end >= evToday).sort((a, b) => a.start.localeCompare(b.start));
+/* Eventos da agenda = lista fixa de dados.js + eventos da comunidade aprovados no Supabase */
+const byStart = (a, b) => a.start.localeCompare(b.start);
+let events = BV.events.filter(e => e.end >= evToday).sort(byStart);
 const EV_MSG = {
   en: {
     cat: {'1vs1': t => 'the 1vs1 ' + (t === 'b-girl' ? 'b-girl' : 'b-boy') + ' battle', crew: () => 'the crew battle', workshop: () => 'the workshops'},
@@ -760,8 +762,10 @@ function eventCard(e, i) {
     make('div', {},
       make('h3', {textContent: e.name}),
       make('div', {className: 'meta', textContent: evRange(e, loc, {day: 'numeric', month: 'short', year: 'numeric'}) + ' · ' + T(e.city) + ', ' + T(e.country)}),
-      make('div', {className: 'tags'}, ...[T(e.kind), T(e.region), L('Organização fala ', 'Organizers speak ') + langName(e.talk)].map(t => make('span', {textContent: t}))),
-      make('div', {className: 'row'}, write, make('a', {className: 'btn ghost sm', href: e.url, target: '_blank', rel: 'noopener noreferrer', textContent: L('Site', 'Website')}))));
+      make('div', {className: 'tags'}, ...[T(e.kind), T(e.region), L('Organização fala ', 'Organizers speak ') + langName(e.talk), e.community && L('Enviado pela comunidade', 'Community submitted')]
+        .filter(Boolean).map(t => make('span', {textContent: t}))),
+      make('div', {className: 'row'}, write, make('a', {className: 'btn ghost sm', href: e.url, target: '_blank', rel: 'noopener noreferrer', textContent: L('Site', 'Website')}),
+        e.community ? reportButton({id: e.id, label: e.name + ' · ' + e.city + ', ' + e.country, kind: 'event'}) : '')));
 }
 /* Desenha a lista da Agenda com busca e filtro de região */
 function renderEvents() {
@@ -786,7 +790,12 @@ function buildEventMsg() {
   el('evTalk').textContent = note; el('evTalk').hidden = !note;
   renderEvents();
 }
-el('evPick').replaceChildren(...events.map((e, i) => new Option(e.name + ' · ' + evRange(e, LOCALE, {day: 'numeric', month: 'short'}), i)));
+/* Preenche a lista "Evento" do formulário, mantendo o evento escolhido */
+function fillEventPick(keep = null) {
+  el('evPick').replaceChildren(...events.map((e, i) => new Option(e.name + ' · ' + evRange(e, LOCALE, {day: 'numeric', month: 'short'}), i)));
+  const i = keep ? events.indexOf(keep) : -1; if (i >= 0) el('evPick').value = i;
+}
+fillEventPick();
 el('evMore').replaceChildren(document.createTextNode(L('Mais eventos, inclusive na América Latina: ', 'More events, including in Latin America: ')),
   make('a', {href: BV.eventsMore, target: '_blank', rel: 'noopener noreferrer', textContent: 'and8.dance'}));
 let evTimer;
@@ -797,6 +806,60 @@ el('evForm').onsubmit = e => e.preventDefault();
 kitFields.forEach(id => el(id).addEventListener('input', buildEventMsg));
 fillPhrases('evPhraseCat', 'evPhraseList', BV.eventPhrases[TARGET]);
 buildEventMsg();
+
+/* Agenda colaborativa: busca os eventos aprovados e liga o botão "Sugerir um evento".
+   Roda quando a Agenda aparece na tela (depois que o resto do app.js já carregou). */
+const EV_COLS = 'id,name,start_date,end_date,city,country,region,kind,talk,url';
+async function loadCommunityEvents() {
+  if (!SB) return;
+  let rows;
+  try { rows = await sb('/rest/v1/community_events?select=' + EV_COLS + '&order=start_date.asc&limit=200') || []; }
+  catch (err) { if (err.status !== 404 && !/community_events/.test(err.detail)) el('evSuggest').hidden = false; return; } /* tabela ainda não criada: sem botão */
+  el('evSuggest').hidden = false;
+  const keep = events[el('evPick').value];
+  const extra = rows.map(r => ({id: r.id, name: r.name, start: r.start_date, end: r.end_date, city: r.city, country: r.country, region: r.region, kind: r.kind, talk: r.talk, url: r.url, community: true}));
+  events = [...BV.events.filter(e => e.end >= evToday), ...extra].sort(byStart);
+  fillEventPick(keep); buildEventMsg();
+}
+/* Converte @perfil ou instagram.com/perfil em link https */
+function eventUrl(v) {
+  v = String(v).trim();
+  if (/^@[A-Za-z0-9._]{1,30}$/.test(v)) return 'https://instagram.com/' + v.replace(/^@/, '');
+  if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+  return v.replace(/^http:\/\//i, 'https://');
+}
+el('evSuggest').onclick = () => {
+  el('eStatus').textContent = ''; el('eOk').checked = false;
+  el('eStart').min = el('eEnd').min = evToday;
+  el('eTalk').value = TARGET; el('eventDialog').showModal();
+};
+el('eStart').onchange = () => { el('eEnd').min = el('eStart').value; if (!el('eEnd').value || el('eEnd').value < el('eStart').value) el('eEnd').value = el('eStart').value; };
+el('eCancel').onclick = () => el('eventDialog').close();
+el('eventForm').onsubmit = async e => {
+  e.preventDefault();
+  const start = el('eStart').value, end = el('eEnd').value, url = eventUrl(el('eUrl').value);
+  const days = (evDate(end) - evDate(start)) / 864e5;
+  if (start < evToday || days < 0 || days > 30) { el('eStatus').textContent = L('Confira as datas: o evento precisa ser futuro e durar até 30 dias.', 'Check the dates: the event must be in the future and last up to 30 days.'); return; }
+  if (!/^https:\/\/[^\s.]+\.[^\s]{2,}$/.test(url)) { el('eStatus').textContent = L('Link inválido. Cole o site ou o Instagram oficial do evento.', 'Invalid link. Paste the official website or Instagram of the event.'); return; }
+  const body = {name: el('eName').value.trim(), start_date: start, end_date: end, city: el('eCity').value.trim(), country: el('eCountry').value.trim(),
+    region: el('eRegion').value, kind: el('eKind').value, talk: el('eTalk').value, url, contact: el('eContact').value.trim() || null};
+  el('eSend').disabled = true; el('eStatus').textContent = L('Enviando…', 'Sending…');
+  try {
+    await sb('/rest/v1/community_events', {method: 'POST', headers: {Prefer: 'return=minimal'}, body: JSON.stringify(body)});
+    addXP(10); toast(L('Evento enviado! Ele aparece na agenda depois da revisão.', 'Event sent! It shows up in the calendar after review.'), 'xp');
+    for (const id of ['eName', 'eStart', 'eEnd', 'eCity', 'eCountry', 'eUrl']) el(id).value = '';
+    el('eventDialog').close();
+  } catch (err) {
+    el('eStatus').textContent = /evento_duplicado/.test(err.detail) ? L('Esse evento já foi sugerido. Valeu!', 'This event was already suggested. Thanks!')
+      : /limite_por_hora/.test(err.detail) ? L('Muitas sugestões agora. Tente de novo daqui a pouco.', 'Too many suggestions right now. Try again soon.')
+      : /data_invalida/.test(err.detail) ? L('Confira as datas: o evento precisa ser futuro e durar até 30 dias.', 'Check the dates: the event must be in the future and last up to 30 days.')
+      : L('Não deu para enviar agora. Tente de novo em instantes.', 'Could not send right now. Try again in a moment.');
+  } finally { el('eSend').disabled = false; }
+};
+if ('IntersectionObserver' in window) {
+  const o = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { o.disconnect(); loadCommunityEvents(); } }, {rootMargin: '300px'});
+  o.observe(el('agenda'));
+} else setTimeout(loadCommunityEvents);
 
 /* =========================================================
    18. Sala ao vivo (PeerJS para apresentar os aparelhos, WebRTC para a chamada)
@@ -1126,19 +1189,25 @@ function partnerCard(p) {
     make('div', {className: 'row'}, call, make('a', {className: 'btn ghost sm', href: 'https://instagram.com/' + encodeURIComponent(h), target: '_blank', rel: 'noopener noreferrer', textContent: '@' + h}),
       state.myPost?.id === p.id ? '' : reportButton(p)));
 }
-/* Denúncia de perfil do mural ou de spot: abre o diálogo; cada item só pode ser denunciado uma vez por aparelho */
+/* Denúncia de perfil do mural, spot ou evento: abre o diálogo; cada item só pode ser denunciado uma vez por aparelho */
 let reporting = null;
-/* Botão de denunciar. item = perfil do mural ou {id, label, kind: 'spot'} */
+const REPORT_KINDS = {
+  partner: {table: 'reports', col: 'partner_id', title: ['Denunciar perfil', 'Report profile'], first: 'spam'},
+  spot: {table: 'spot_reports', col: 'spot_id', title: ['Denunciar spot', 'Report spot'], first: 'nao_existe'},
+  event: {table: 'event_reports', col: 'event_id', title: ['Denunciar evento', 'Report event'], first: 'evento_falso'}
+};
+/* Botão de denunciar. item = perfil do mural ou {id, label, kind: 'spot' | 'event'} */
 function reportButton(item) {
-  const spot = item.kind === 'spot', label = spot ? item.label : item.name + ' · @' + handleOf(item.instagram);
-  const b = make('button', {className: 'ghost sm report-btn', type: 'button', title: spot ? L('Denunciar spot', 'Report spot') : L('Denunciar perfil', 'Report profile')}, icon('flag'));
-  b.setAttribute('aria-label', L('Denunciar ', 'Report ') + (spot ? item.label : item.name));
+  const kind = item.kind === 'spot' || item.kind === 'event' ? item.kind : 'partner', cfg = REPORT_KINDS[kind];
+  const label = kind === 'partner' ? item.name + ' · @' + handleOf(item.instagram) : item.label;
+  const b = make('button', {className: 'ghost sm report-btn', type: 'button', title: L(...cfg.title)}, icon('flag'));
+  b.setAttribute('aria-label', L('Denunciar ', 'Report ') + (kind === 'partner' ? item.name : item.label));
   b.onclick = () => {
     if ((state.reported || []).includes(item.id)) { toast(L('Você já denunciou isto. Obrigado!', 'You already reported this. Thanks!')); return; }
-    reporting = {id: item.id, table: spot ? 'spot_reports' : 'reports', col: spot ? 'spot_id' : 'partner_id'};
-    el('reportTitle').textContent = spot ? L('Denunciar spot', 'Report spot') : L('Denunciar perfil', 'Report profile');
-    for (const o of el('rReason').options) o.hidden = o.dataset.for && o.dataset.for !== (spot ? 'spot' : 'partner');
-    el('rReason').value = spot ? 'nao_existe' : 'spam';
+    reporting = {id: item.id, table: cfg.table, col: cfg.col};
+    el('reportTitle').textContent = L(...cfg.title);
+    for (const o of el('rReason').options) o.hidden = !!o.dataset.for && !o.dataset.for.split(' ').includes(kind);
+    el('rReason').value = cfg.first;
     el('reportWho').textContent = label; el('rNote').value = ''; el('rStatus').textContent = ''; el('reportDialog').showModal();
   };
   return b;
