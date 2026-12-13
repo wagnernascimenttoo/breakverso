@@ -1,4 +1,4 @@
-BreakVerso | Inglês e Espanhol na Prática para b-boys e b-girls (versão 7)
+BreakVerso | Inglês e Espanhol na Prática para b-boys e b-girls (versão 8)
 
 COMO ABRIR
 1. No Windows, extraia todo o ZIP.
@@ -29,6 +29,11 @@ O QUE TEM NO APP
 - Revisão: o que você erra volta em 1, 3, 7, 16 e 35 dias até fixar.
 - Pronúncia: fale a frase e veja palavra por palavra o que saiu claro (Chrome, Edge, Safari).
 - Kit de networking: sua apresentação e uma DM prontas (inglês ou espanhol) + frases prontas.
+- Agenda: eventos internacionais de breaking de 2027 (datas conferidas em
+  dez/2026; confirme no site antes de comprar passagem). Escolha o evento e o
+  motivo (inscrição, carta-convite para visto, hospedagem, agradecimento) e o
+  app monta a mensagem para o organizador. Tem também frases para eventos.
+  Para atualizar a lista, edite BV.events em dados.js.
 - Mural de parceiros: publique seu perfil para achar parceiros de treino.
   Para mudar ou apagar depois, use "Editar meu perfil". Em outro aparelho, abra
   "Já publiquei em outro aparelho" e cole o código de edição (ele aparece na

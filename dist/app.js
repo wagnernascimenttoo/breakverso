@@ -15,6 +15,7 @@ const icon = name => {
 };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tr = s => LANG === 'en' && EN[s] || s;   /* traduz rótulos vindos de dados.js */
 const smooth = () => (reduceMotion ? 'auto' : 'smooth');
 /* Compara respostas sem ligar para maiúsculas, acentos e pontuação */
 const normalize = text => String(text).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -652,15 +653,89 @@ el('introForm').onsubmit = e => e.preventDefault();
 buildKit();
 document.querySelectorAll('[data-say]').forEach(b => { b.onclick = () => speak(el(b.dataset.say).textContent); });
 document.querySelectorAll('[data-copy]').forEach(b => { b.onclick = () => copyText(el(b.dataset.copy).textContent); });
-el('phraseCat').replaceChildren(...Object.keys(phrases).map(c => new Option(c)));
-function renderPhrases() {
-  el('phraseList').replaceChildren(...phrases[el('phraseCat').value].map(([text, pt]) => make('li', {},
+/* Lista de frases com categoria: usada no Kit e na Agenda */
+function fillPhrases(catId, listId, groups) {
+  const render = () => el(listId).replaceChildren(...groups[el(catId).value].map(([text, pt]) => make('li', {},
     make('div', {}, make('em', {textContent: text, lang: TARGET}), make('small', {textContent: L('', 'Portuguese: ') + pt})), listenButton(text))));
+  el(catId).replaceChildren(...Object.keys(groups).map(c => new Option(tr(c), c)));
+  el(catId).onchange = render; render();
 }
-el('phraseCat').onchange = renderPhrases; renderPhrases();
+fillPhrases('phraseCat', 'phraseList', phrases);
 
 /* =========================================================
-   17. Sala ao vivo (PeerJS para apresentar os aparelhos, WebRTC para a chamada)
+   17. Agenda de eventos internacionais e mensagem para o organizador
+   ========================================================= */
+const evDate = d => new Date(d + 'T12:00:00');
+const evRange = (e, locale, opts) => new Intl.DateTimeFormat(locale, opts).formatRange(evDate(e.start), evDate(e.end));
+const evToday = dayKey();
+const events = BV.events.filter(e => e.end >= evToday).sort((a, b) => a.start.localeCompare(b.start));
+const EV_MSG = {
+  en: {
+    cat: {'1vs1': t => 'the 1vs1 ' + (t === 'b-girl' ? 'b-girl' : 'b-boy') + ' battle', crew: () => 'the crew battle', workshop: () => 'the workshops'},
+    hi: v => 'Hi! I’m ' + v.name + ', a ' + v.type + ' from ' + v.city + ', Brazil' + (v.crew ? ', repping ' + v.crew : '') + '.',
+    signup: (v, e) => 'I’d like to sign up for ' + v.cat + ' at ' + e + '. How can I register, and is there a registration fee?\nThank you!',
+    visa: (v, e) => 'I’m planning to travel to ' + e + ' to take part in ' + v.cat + '. Could you send me an invitation letter for my visa application? I can send my passport details by email.\nThank you very much!',
+    info: (v, e) => 'I’m coming to ' + e + ' for ' + v.cat + '. Do you have a partner hotel or a hostel near the venue? Could you also share the schedule?\nThanks a lot!',
+    thanks: (v, e) => 'Thank you for ' + e + '! Everything was really well organized and the vibe was amazing. Where can I find the photos and videos? I’d love to come back next year.',
+    insta: i => '\nInstagram: ' + i, locale: 'en-GB'
+  },
+  es: {
+    cat: {'1vs1': t => 'la batalla 1vs1 ' + (t === 'b-girl' ? 'b-girl' : 'b-boy'), crew: () => 'la batalla de crews', workshop: () => 'los workshops'},
+    hi: v => '¡Hola! Soy ' + v.name + ', ' + v.type + ' de ' + v.city + ', Brasil' + (v.crew ? ', de ' + v.crew : '') + '.',
+    signup: (v, e) => 'Me gustaría inscribirme en ' + v.cat + ' de ' + e + '. ¿Cómo me inscribo? ¿Hay que pagar inscripción?\n¡Gracias!',
+    visa: (v, e) => 'Pienso viajar a ' + e + ' para participar en ' + v.cat + '. ¿Me pueden enviar una carta de invitación para solicitar el visado? Puedo enviar los datos de mi pasaporte por correo.\n¡Muchas gracias!',
+    info: (v, e) => 'Voy a ir a ' + e + ' para ' + v.cat + '. ¿Tienen un hotel asociado o un hostal cerca del lugar? ¿Me pueden compartir el horario?\n¡Muchas gracias!',
+    thanks: (v, e) => '¡Gracias por ' + e + '! Todo estuvo muy bien organizado y el ambiente fue increíble. ¿Dónde puedo encontrar las fotos y los videos? Me encantaría volver el próximo año.',
+    insta: i => '\nInstagram: ' + i, locale: 'es'
+  }
+}[TARGET];
+function eventCard(e, i) {
+  const d = evDate(e.start), loc = LANG === 'en' ? 'en-GB' : 'pt-BR';
+  const write = make('button', {className: 'primary sm', type: 'button'}, icon('send'), document.createTextNode(L('Escrever ao organizador', 'Message the organizer')));
+  write.onclick = () => { el('evPick').value = i; buildEventMsg(); el('evForm').scrollIntoView({behavior: smooth(), block: 'center'}); };
+  return make('li', {className: String(i) === el('evPick').value ? 'picked' : ''},
+    make('div', {className: 'date', ariaHidden: 'true'}, make('b', {textContent: d.getDate()}), make('span', {textContent: d.toLocaleDateString(loc, {month: 'short'}).replace('.', '')})),
+    make('div', {},
+      make('h3', {textContent: e.name}),
+      make('div', {className: 'meta', textContent: evRange(e, loc, {day: 'numeric', month: 'short', year: 'numeric'}) + ' · ' + tr(e.city) + ', ' + tr(e.country)}),
+      make('div', {className: 'tags'}, ...[tr(e.kind), tr(e.region), L('Organização fala ', 'Organizers speak ') + {en: L('inglês', 'English'), es: L('espanhol', 'Spanish'), pt: L('português', 'Portuguese')}[e.talk]].map(t => make('span', {textContent: t}))),
+      make('div', {className: 'row'}, write, make('a', {className: 'btn ghost sm', href: e.url, target: '_blank', rel: 'noopener noreferrer', textContent: L('Site', 'Website')}))));
+}
+function renderEvents() {
+  const q = normalize(el('evSearch').value), region = el('evRegion').value;
+  const list = events.map((e, i) => [e, i]).filter(([e]) => (!region || e.region === region)
+    && (!q || normalize([e.name, e.city, e.country, tr(e.city), tr(e.country), e.kind].join(' ')).includes(q)));
+  const checked = new Date(BV.eventsChecked + 'T12:00:00').toLocaleDateString(LANG === 'en' ? 'en-GB' : 'pt-BR', {month: 'long', year: 'numeric'});
+  el('evStatus').textContent = list.length + L(' evento(s). Datas conferidas em ', ' event(s). Dates checked in ') + checked + L('. Confirme no site do evento antes de comprar passagem.', '. Confirm on the event website before booking a flight.');
+  el('evList').replaceChildren(...list.map(([e, i]) => eventCard(e, i)));
+}
+function buildEventMsg() {
+  const e = events[el('evPick').value]; if (!e) return;
+  const k = state.kit, h = handleOf(k.inInsta);
+  const v = {name: k.inName || L('[seu nome]', '[your name]'), city: k.inCity || L('[sua cidade]', '[your city]'), type: k.inType || 'b-boy', crew: k.inCrew};
+  v.cat = EV_MSG.cat[el('evCat').value](v.type);
+  const name = e.name + ' (' + evRange(e, EV_MSG.locale, {day: 'numeric', month: 'long'}) + ')';
+  el('evMsg').textContent = EV_MSG.hi(v) + '\n' + EV_MSG[el('evGoal').value](v, name) + (h ? EV_MSG.insta('@' + h) : '');
+  el('evSite').href = e.url;
+  const note = e.talk === TARGET ? '' : e.talk === 'pt' ? L('A organização fala português: dá para escrever em português também.', 'The organizers speak Portuguese, so you can also write in Portuguese.')
+    : e.talk === 'es' ? L('A organização fala espanhol. Para a mensagem sair em espanhol, escolha Espanhol em “Estou aprendendo”.', 'The organizers speak Spanish. To get the message in Spanish, pick Spanish under “I am learning”.') : '';
+  el('evTalk').textContent = note; el('evTalk').hidden = !note;
+  renderEvents();
+}
+el('evPick').replaceChildren(...events.map((e, i) => new Option(e.name + ' · ' + evRange(e, LANG === 'en' ? 'en-GB' : 'pt-BR', {day: 'numeric', month: 'short'}), i)));
+el('evMore').replaceChildren(document.createTextNode(L('Mais eventos, inclusive na América Latina: ', 'More events, including in Latin America: ')),
+  make('a', {href: BV.eventsMore, target: '_blank', rel: 'noopener noreferrer', textContent: 'and8.dance'}));
+let evTimer;
+el('evSearch').oninput = () => { clearTimeout(evTimer); evTimer = setTimeout(renderEvents, 120); };
+el('evRegion').onchange = renderEvents;
+['evPick', 'evGoal', 'evCat'].forEach(id => { el(id).onchange = buildEventMsg; });
+el('evForm').onsubmit = e => e.preventDefault();
+kitFields.forEach(id => el(id).addEventListener('input', buildEventMsg));
+fillPhrases('evPhraseCat', 'evPhraseList', BV.eventPhrases[TARGET]);
+buildEventMsg();
+
+/* =========================================================
+   18. Sala ao vivo (PeerJS para apresentar os aparelhos, WebRTC para a chamada)
    ========================================================= */
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', PREFIX = 'breakverso-v3-';
 const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), n => ALPHA[n % ALPHA.length]).join('');
@@ -891,7 +966,7 @@ el('apply').onclick = manual(async () => {
 el('copyCode').onclick = () => { if (!el('outgoing').value) { toast(L('Crie ou aceite um convite primeiro.', 'Create or accept an invite first.')); return; } copyText(el('outgoing').value); };
 
 /* =========================================================
-   18. Mural de parceiros (Supabase)
+   19. Mural de parceiros (Supabase)
    Publicar cria um código de edição guardado neste aparelho. Com ele dá para editar ou apagar.
    ========================================================= */
 const SB = config.supabaseUrl && config.supabaseKey ? {url: config.supabaseUrl.replace(/\/+$/, ''), key: config.supabaseKey} : null;
@@ -1014,7 +1089,7 @@ else {
 }
 
 /* =========================================================
-   19. Idioma da interface, app instalável e modo offline
+   20. Idioma da interface, app instalável e modo offline
    ========================================================= */
 el('langLabel').textContent = LANG === 'en' ? 'PT' : 'EN';
 el('langBtn').setAttribute('aria-label', LANG === 'en' ? 'Mudar para português' : 'Switch to English');

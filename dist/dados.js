@@ -454,6 +454,91 @@ BV.es.exercises = {
   ]
 };
 
+/* Agenda de eventos internacionais de breaking.
+   Datas conferidas em dezembro de 2026 (fontes: sites oficiais e and8.dance).
+   Cada evento: nome, início, fim, cidade, país, região, tipo, língua dos organizadores (en, es ou pt) e site. */
+BV.eventsChecked = '2026-12-13';
+BV.eventsMore = 'https://and8.dance/en/events';
+BV.events = [
+  {name: 'Flavourama Europe Qualifier', start: '2027-02-11', end: '2027-02-14', city: 'Viena', country: 'Áustria', region: 'Europa', kind: 'Seletiva', talk: 'en', url: 'https://and8.dance/en/events'},
+  {name: 'Red Bull BC One Cypher Belgium', start: '2027-02-20', end: '2027-02-21', city: 'Leuven', country: 'Bélgica', region: 'Europa', kind: 'Seletiva 1x1', talk: 'en', url: 'https://www.redbull.com/int-en/event-series/bc-one'},
+  {name: 'Camp of Hip-Hop Torremolinos', start: '2027-02-20', end: '2027-02-27', city: 'Torremolinos', country: 'Espanha', region: 'Europa', kind: 'Workshops', talk: 'es', url: 'https://and8.dance/en/events'},
+  {name: 'Batalha da Laje', start: '2027-03-27', end: '2027-03-27', city: 'Rio de Janeiro', country: 'Brasil', region: 'Américas', kind: 'Batalha', talk: 'pt', url: 'https://and8.dance/en/events'},
+  {name: 'Rockin’ Sensation', start: '2027-03-27', end: '2027-03-27', city: 'Seul', country: 'Coreia do Sul', region: 'Ásia', kind: 'Batalha', talk: 'en', url: 'https://and8.dance/en/events'},
+  {name: 'World Breaking Classic World Final', start: '2027-05-22', end: '2027-05-23', city: 'Eindhoven', country: 'Holanda', region: 'Europa', kind: 'Final mundial', talk: 'en', url: 'https://and8.dance/en/events'},
+  {name: 'Check The Style World Final', start: '2027-05-27', end: '2027-05-30', city: 'L’Aquila', country: 'Itália', region: 'Europa', kind: 'Final mundial', talk: 'en', url: 'https://and8.dance/en/e/5671'},
+  {name: 'Step Ya Game Up', start: '2027-07-17', end: '2027-07-19', city: 'Nova York', country: 'Estados Unidos', region: 'Américas', kind: 'Batalha e workshops', talk: 'en', url: 'https://and8.dance/en/events'},
+  {name: 'Outbreak Europe (The Legits Blast)', start: '2027-07-18', end: '2027-07-25', city: 'Banská Bystrica', country: 'Eslováquia', region: 'Europa', kind: 'Festival', talk: 'en', url: 'https://www.thelegitsblast.com/'},
+  {name: 'German Breaking Championships', start: '2027-07-30', end: '2027-08-01', city: 'Stuttgart', country: 'Alemanha', region: 'Europa', kind: 'Campeonato', talk: 'en', url: 'https://and8.dance/en/events'},
+  {name: 'The Notorious IBE', start: '2027-08-06', end: '2027-08-08', city: 'Heerlen', country: 'Holanda', region: 'Europa', kind: 'Festival', talk: 'en', url: 'https://www.thenotoriousibe.com/'},
+  {name: 'UK B-Boy Championships World Finals', start: '2027-08-14', end: '2027-08-15', city: 'Manchester', country: 'Reino Unido', region: 'Europa', kind: 'Final mundial', talk: 'en', url: 'https://and8.dance/en/events'},
+  {name: 'The World Battle | URB-X', start: '2027-08-25', end: '2027-08-29', city: 'Porto', country: 'Portugal', region: 'Europa', kind: 'Festival', talk: 'pt', url: 'https://and8.dance/en/events'},
+  {name: 'Breakthrough Festival', start: '2027-09-09', end: '2027-09-12', city: 'Zurique', country: 'Suíça', region: 'Europa', kind: 'Festival', talk: 'en', url: 'https://and8.dance/en/events'},
+  {name: 'Red Bull BC One World Final', start: '2027-10-23', end: '2027-10-23', city: 'Cidade do Cabo', country: 'África do Sul', region: 'África', kind: 'Final mundial', talk: 'en', url: 'https://www.redbull.com/int-en/events/red-bull-bc-one-world-final-cape-town-2027'},
+  {name: 'Battle of the Year World Final', start: '2027-11-06', end: '2027-11-06', city: 'Hannover', country: 'Alemanha', region: 'Europa', kind: 'Final mundial', talk: 'en', url: 'https://battleoftheyear.net/'}
+];
+/* Frases para se inscrever e falar com organizadores: [frase, tradução] */
+BV.eventPhrases = {
+  en: {
+    'Inscrição': [
+      ['Hi! I’d like to sign up for the 1vs1 battle.', 'Oi! Quero me inscrever na batalha 1x1.'],
+      ['Is registration still open?', 'As inscrições ainda estão abertas?'],
+      ['Is there a registration fee?', 'Tem taxa de inscrição?'],
+      ['Can I sign up on the day of the event?', 'Dá para se inscrever no dia do evento?'],
+      ['Is there a prelims round or a video qualification?', 'Tem rodada de seletiva ou classificação por vídeo?'],
+      ['Our crew wants to enter the crew battle. How many dancers per crew?', 'Nossa crew quer entrar na batalha de crews. Quantos dançarinos por crew?']
+    ],
+    'Viagem e visto': [
+      ['Could you send me an invitation letter for my visa?', 'Vocês podem me mandar uma carta-convite para o visto?'],
+      ['Do you have a partner hotel or a hostel nearby?', 'Vocês têm hotel parceiro ou hostel perto?'],
+      ['How do I get to the venue from the airport?', 'Como chego ao local saindo do aeroporto?'],
+      ['Is there any support for international dancers?', 'Tem algum apoio para dançarinos estrangeiros?']
+    ],
+    'No dia do evento': [
+      ['Where is the check-in for the dancers?', 'Onde é o check-in dos dançarinos?'],
+      ['What time do the prelims start?', 'Que horas começa a seletiva?'],
+      ['Is there a warm-up area?', 'Tem área de aquecimento?'],
+      ['Which number am I in the line-up?', 'Qual é meu número na ordem?'],
+      ['Who are the judges today?', 'Quem são os jurados hoje?']
+    ],
+    'Depois do evento': [
+      ['Thank you for the event! Everything was well organized.', 'Obrigado pelo evento! Tudo muito bem organizado.'],
+      ['Where can I find the photos and videos?', 'Onde encontro as fotos e os vídeos?'],
+      ['I’d love to come back next year.', 'Quero muito voltar no ano que vem.'],
+      ['We organize a jam in Brazil. Would you like to partner with us?', 'Organizamos uma jam no Brasil. Querem fazer parceria com a gente?']
+    ]
+  },
+  es: {
+    'Inscrição': [
+      ['¡Hola! Me gustaría inscribirme en la batalla 1vs1.', 'Oi! Quero me inscrever na batalha 1x1.'],
+      ['¿Todavía están abiertas las inscripciones?', 'As inscrições ainda estão abertas?'],
+      ['¿Hay que pagar inscripción?', 'Tem taxa de inscrição?'],
+      ['¿Me puedo inscribir el mismo día del evento?', 'Dá para se inscrever no dia do evento?'],
+      ['¿Hay preselección o clasificación por video?', 'Tem seletiva ou classificação por vídeo?'],
+      ['Nuestra crew quiere entrar en la batalla de crews. ¿Cuántos bailarines por crew?', 'Nossa crew quer entrar na batalha de crews. Quantos dançarinos por crew?']
+    ],
+    'Viagem e visto': [
+      ['¿Me pueden enviar una carta de invitación para el visado?', 'Vocês podem me mandar uma carta-convite para o visto?'],
+      ['¿Tienen un hotel asociado o un hostal cerca?', 'Vocês têm hotel parceiro ou hostel perto?'],
+      ['¿Cómo llego al lugar desde el aeropuerto?', 'Como chego ao local saindo do aeroporto?'],
+      ['¿Hay algún apoyo para bailarines extranjeros?', 'Tem algum apoio para dançarinos estrangeiros?']
+    ],
+    'No dia do evento': [
+      ['¿Dónde es el registro de los bailarines?', 'Onde é o check-in dos dançarinos?'],
+      ['¿A qué hora empieza la preselección?', 'Que horas começa a seletiva?'],
+      ['¿Hay una zona para calentar?', 'Tem área de aquecimento?'],
+      ['¿Qué número tengo en el orden?', 'Qual é meu número na ordem?'],
+      ['¿Quiénes son los jueces hoy?', 'Quem são os jurados hoje?']
+    ],
+    'Depois do evento': [
+      ['¡Gracias por el evento! Todo estuvo muy bien organizado.', 'Obrigado pelo evento! Tudo muito bem organizado.'],
+      ['¿Dónde puedo encontrar las fotos y los videos?', 'Onde encontro as fotos e os vídeos?'],
+      ['Me encantaría volver el próximo año.', 'Quero muito voltar no ano que vem.'],
+      ['Organizamos una jam en Brasil. ¿Les gustaría ser nuestros aliados?', 'Organizamos uma jam no Brasil. Querem fazer parceria com a gente?']
+    ]
+  }
+};
+
 /* Configurações técnicas.
    siteUrl: endereço do site publicado (ex.: https://seuusuario.github.io/breakverso/).
             Quando preenchido, os links de sala ao vivo apontam para ele.
