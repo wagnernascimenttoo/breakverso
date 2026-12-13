@@ -265,6 +265,195 @@ BV.exercises = {
   ]
 };
 
+/* ===================== ESPANHOL =====================
+   Mesma estrutura do inglês. As dicas das cenas (tip) vêm das cenas em inglês. */
+BV.es = {};
+BV.es.scenes = {
+  'Cypher na jam': [
+    {fill:'¿Puedo ___?', full:'¿Puedo entrar?', ask:'¡Buena ronda! ¿Cuánto tiempo llevas bailando breaking?', model:'Llevo seis años bailando breaking.'},
+    {fill:'___ footwork es muy limpio.', full:'Tu footwork es muy limpio.', ask:'¡Gracias! ¿De dónde eres?', model:'Soy de São Paulo, Brasil.'},
+    {fill:'¿Hacemos ___ ronda?', full:'¿Hacemos otra ronda?', ask:'¿Qué es lo que más te gusta de esta jam?', model:'Me encanta la música y la energía del cypher.'}
+  ],
+  'Batalha: inscrição e regras': [
+    {fill:'¿Dónde me ___ para la batalla?', full:'¿Dónde me inscribo para la batalla?', ask:'¿Vas a competir en el uno contra uno o en el dos contra dos?', model:'Voy a competir en el uno contra uno.'},
+    {fill:'¿A qué hora ___ las preliminares?', full:'¿A qué hora empiezan las preliminares?', ask:'¿Cuántas rondas vas a preparar para el top 16?', model:'Voy a preparar dos rondas para el top 16.'},
+    {fill:'¿Quiénes ___ los jueces hoy?', full:'¿Quiénes son los jueces hoy?', ask:'¿Estás nervioso por la batalla?', model:'Un poco, pero estoy listo para disfrutar.'}
+  ],
+  'Depois da batalha': [
+    {fill:'¡___ una gran batalla!', full:'¡Fue una gran batalla!', ask:'¡Gracias! ¿Cuál de mis rondas te gustó más?', model:'Me gustó tu segunda ronda. El freeze en el beat estuvo increíble.'},
+    {fill:'¿Me ___ dar un consejo?', full:'¿Me puedes dar un consejo?', ask:'Claro. ¿Qué quieres mejorar?', model:'Quiero mejorar mi musicalidad y mis transiciones.'},
+    {fill:'Sigamos en ___.', full:'Sigamos en contacto.', ask:'¿Tienes Instagram?', model:'Sí. Sígueme y te sigo de vuelta.'}
+  ],
+  'Conhecer outra crew': [
+    {fill:'___ de Brasil.', full:'Soy de Brasil.', ask:'¡Qué bien! ¿Cómo se llama tu crew?', model:'Mi crew se llama Raiz Crew.'},
+    {fill:'___ los martes y los jueves.', full:'Entrenamos los martes y los jueves.', ask:'¿Dónde suelen entrenar en Brasil?', model:'Solemos entrenar en un centro comunitario de mi ciudad.'},
+    {fill:'¿Quieres ___ con nosotros?', full:'¿Quieres entrenar con nosotros?', ask:'¡Claro! ¿A qué hora empieza la sesión?', model:'Empieza a las siete de la tarde.'}
+  ],
+  'Trocar contatos': [
+    {fill:'¿Cuál ___ tu Instagram?', full:'¿Cuál es tu Instagram?', ask:'Está en mi chaqueta. ¿Subes videos de tus entrenamientos?', model:'Sí, subo clips de entrenamientos y batallas.'},
+    {fill:'¿Te puedo ___ en el video?', full:'¿Te puedo etiquetar en el video?', ask:'¡Claro! ¿Usas WhatsApp?', model:'Sí. ¿Te puedo escribir por ahí?'},
+    {fill:'Escríbeme cuando ___ a Brasil.', full:'Escríbeme cuando vengas a Brasil.', ask:'¡Lo haré! ¿Qué debería ver en tu ciudad?', model:'Deberías venir a nuestra sesión semanal y a las jams del centro.'}
+  ],
+  'Workshop: explicar um movimento': [
+    {fill:'___ que poner la mano aquí.', full:'Tienes que poner la mano aquí.', ask:'Entendido. ¿Me muestras el siguiente paso?', model:'Claro. Primero patea con la pierna y luego cambia las manos.'},
+    {fill:'Apoya el codo ___ la cadera.', full:'Apoya el codo en la cadera.', ask:'¿Este freeze te duele en la muñeca?', model:'Un poco. Primero tengo que calentar las muñecas.'},
+    {fill:'¿Puedes hacerlo más ___, por favor?', full:'¿Puedes hacerlo más despacio, por favor?', ask:'¿Cuánto tiempo te llevó aprender este paso?', model:'Me llevó unos tres meses.'}
+  ],
+  'Combinar um treino': [
+    {fill:'¿Estás ___ para entrenar mañana?', full:'¿Estás libre para entrenar mañana?', ask:'¡Sí! ¿Dónde nos vemos?', model:'Nos vemos en el gimnasio cerca de la estación.'},
+    {fill:'Yo ___ un parlante.', full:'Yo llevo un parlante.', ask:'Genial. ¿Qué música te gusta para entrenar?', model:'Me gustan los breakbeats clásicos y el funk.'},
+    {fill:'Nos vemos ___ las siete.', full:'Nos vemos a las siete.', ask:'¿Puedo llevar a un amigo de mi crew?', model:'¡Claro! Cuantos más, mejor.'}
+  ],
+  'Convidar para evento no Brasil': [
+    {fill:'___ organizando una jam en Brasil.', full:'Estamos organizando una jam en Brasil.', ask:'¡Qué bueno! ¿Cuándo es?', model:'Es en marzo, el día quince.'},
+    {fill:'¿Te gustaría ___ juez?', full:'¿Te gustaría ser juez?', ask:'¡Quizás! ¿Cubren el viaje y el hotel?', model:'Podemos cubrir el hotel y estamos buscando un patrocinador para el vuelo.'},
+    {fill:'Te ___ los detalles por correo.', full:'Te envío los detalles por correo.', ask:'Perfecto. ¿Cuál es el formato de la batalla?', model:'Es dos contra dos, con un seven to smoke al final.'}
+  ],
+  'Aeroporto': [
+    {fill:'¿Dónde ___ la puerta cinco?', full:'¿Dónde está la puerta cinco?', ask:'¿Cuál es el motivo de su visita?', model:'Vengo a competir en un evento de breaking.'},
+    {fill:'Me ___ una semana.', full:'Me quedo una semana.', ask:'¿Dónde se va a hospedar?', model:'Me voy a hospedar en un hostal cerca del evento.'},
+    {fill:'¿Dónde ___ recoger mi maleta?', full:'¿Dónde puedo recoger mi maleta?', ask:'¿Tiene algo que declarar?', model:'No, solo ropa y zapatillas.'}
+  ],
+  'Hotel ou hostel': [
+    {fill:'___ una reserva.', full:'Tengo una reserva.', ask:'¿Cuántas noches se va a quedar?', model:'Tres noches, por favor.'},
+    {fill:'¿Hay un lugar para ___ aquí?', full:'¿Hay un lugar para entrenar aquí?', ask:'Hay un gimnasio pequeño. ¿Necesita algo más?', model:'Sí. ¿Cuál es la contraseña del wifi?'},
+    {fill:'¿Puedo ___ mi maleta aquí después del checkout?', full:'¿Puedo dejar mi maleta aquí después del checkout?', ask:'Claro. ¿A qué hora es su vuelo?', model:'Mi vuelo es a las nueve de la noche.'}
+  ],
+  'Transporte': [
+    {fill:'¿Cómo ___ al lugar del evento?', full:'¿Cómo llego al lugar del evento?', ask:'¿Qué autobús vas a tomar?', model:'Voy a tomar el autobús número doce.'},
+    {fill:'¿Este tren ___ al centro?', full:'¿Este tren va al centro?', ask:'Sí. ¿Adónde vas?', model:'Voy a un evento de breaking en el centro.'},
+    {fill:'¿Cuánto ___ el boleto?', full:'¿Cuánto cuesta el boleto?', ask:'¿Quieres un boleto de ida o de ida y vuelta?', model:'De ida y vuelta, por favor.'}
+  ],
+  'Restaurante': [
+    {fill:'¿Me ___ la carta, por favor?', full:'¿Me trae la carta, por favor?', ask:'¿Qué le gustaría comer?', model:'Quisiera una ensalada de pollo, por favor.'},
+    {fill:'No ___ carne.', full:'No como carne.', ask:'No hay problema. ¿Algo para tomar?', model:'Solo agua, por favor.'},
+    {fill:'¿Nos ___ la cuenta, por favor?', full:'¿Nos trae la cuenta, por favor?', ask:'¿Van a pagar juntos o por separado?', model:'Por separado, por favor.'}
+  ]
+};
+
+/* Exemplos do glossário em espanhol (os termos do breaking são em inglês no mundo todo) */
+BV.es.glossaryEx = {
+  'toprock':'Empieza cada ronda con un toprock largo.', 'footwork':'Su footwork es rápido y limpio.',
+  'power moves':'Los windmills y los flares son power moves.', 'freeze':'Terminó la ronda con un freeze en el beat.',
+  'transition':'Trabaja tus transiciones del toprock al footwork.', 'set':'Tengo tres sets listos para la batalla.',
+  'combo':'Ese combo de power fue una locura.', 'foundation':'Una buena base hace más fuerte tu estilo.',
+  'musicality':'Los jueces buscan musicalidad.', 'flow':'Tu flow es muy fluido.',
+  'on beat / off beat':'Intenta clavar el freeze en el beat.', 'six-step':'Todos aprenden primero el six-step.',
+  'CC':'Haz dos CCs antes del freeze.', 'windmill':'Ella hace diez windmills seguidos.',
+  'flare':'Mantén las piernas estiradas en el flare.', 'headspin':'Usa gorro para los headspins.',
+  'airflare':'Los airflares necesitan mucha práctica.', 'baby freeze':'El baby freeze es un buen primer freeze.',
+  'chair freeze':'Apoya el codo en la cadera en el chair freeze.', 'air chair':'Su air chair fue súper estable.',
+  'swipe':'Hizo tres swipes y entró en un freeze.', 'kick-out':'Termina tu footwork con un kick-out.',
+  'thread':'Esos threads fueron muy creativos.', 'battle':'La batalla empieza a las tres de la tarde.',
+  'cypher':'Vamos a entrar al cypher.', 'round':'Me quedan dos rondas.', 'crew':'Mi crew es de Brasil.',
+  'judge':'Los jueces votaron por la crew brasileña.', 'prelims':'¡Pasé las preliminares!',
+  'top 16 / bracket':'Llegamos al top 16.', 'one-on-one / two-on-two':'Me inscribí en el uno contra uno.',
+  'seven to smoke':'Él ganó el seven to smoke.', 'call-out':'Ella lo retó en el cypher.',
+  'bite':'No copies los pasos de otros.', 'burn':'¡Eso fue un gran burn!',
+  'crash':'Me caí en mi power move en la final.', 'MC / host':'El MC dijo nuestros nombres.',
+  'DJ':'El DJ puso breaks clásicos.', 'jam':'Hay una jam este sábado.',
+  'session':'¿Vienes a la sesión esta noche?', 'b-boy / b-girl / breaker':'Ella es una b-girl de Recife.',
+  'breakbeat':'Este breakbeat es un clásico.', 'props / respect':'¡Todo el respeto para los organizadores!',
+  'dope / sick / fire':'¡Tu última ronda estuvo increíble!', 'clean':'Tu footwork está muy limpio.',
+  'original':'Los jueces quieren pasos originales.', 'signature move':'Ese giro es su paso característico.',
+  'hit me up':'Escríbeme cuando vengas a Brasil.', 'spot':'¿Conoces un buen lugar para entrenar?'
+};
+
+BV.es.phrases = {
+  'Me apresentar': [
+    ['Hola, soy ___, b-boy de ___, Brasil.','Oi, sou ___, b-boy de ___, Brasil.'],
+    ['Llevo ___ años bailando breaking.','Danço breaking há ___ anos.'],
+    ['Mi crew se llama ___.','Minha crew se chama ___.'],
+    ['Me gustan más el footwork y los freezes.','Curto mais footwork e freezes.'],
+    ['Es mi primera vez aquí.','É minha primeira vez aqui.']
+  ],
+  'Elogiar e dar props': [
+    ['¡Tu ronda estuvo increíble!','Seu round foi incrível!'],
+    ['Me encanta tu estilo.','Curti muito seu estilo.'],
+    ['Ese freeze cayó justo en el beat.','Aquele freeze caiu certinho na batida.'],
+    ['Respeto por ese set.','Respeito por aquele set.'],
+    ['Tu musicalidad es impresionante.','Sua musicalidade é demais.']
+  ],
+  'Pedir dica e feedback': [
+    ['¿Me das tu opinión sobre mi ronda?','Pode me dar um feedback sobre meu round?'],
+    ['¿En qué debería trabajar?','No que eu devo trabalhar?'],
+    ['¿Cómo entrenas tus power moves?','Como você treina seus power moves?'],
+    ['¿Me muestras esa transición otra vez?','Pode me mostrar aquela transição de novo?'],
+    ['¿Das workshops?','Você dá workshops?']
+  ],
+  'Trocar contatos': [
+    ['¿Cuál es tu Instagram?','Qual é seu Instagram?'],
+    ['¿Te puedo seguir?','Posso te seguir?'],
+    ['¿Te puedo etiquetar en el video?','Posso te marcar no vídeo?'],
+    ['Sigamos en contacto.','Vamos manter contato.'],
+    ['Escríbeme por DM cuando quieras.','Me manda uma DM quando quiser.']
+  ],
+  'Combinar treino': [
+    ['¿Conoces un buen lugar para entrenar aquí?','Conhece um bom lugar para treinar aqui?'],
+    ['¿Vas a entrenar esta semana?','Você vai treinar esta semana?'],
+    ['¿Puedo ir a tu sesión?','Posso participar do seu treino?'],
+    ['¿A qué hora sueles entrenar?','Que horas você costuma treinar?'],
+    ['Yo llevo un parlante.','Eu levo uma caixa de som.']
+  ],
+  'Convidar para o Brasil': [
+    ['Si algún día vienes a Brasil, escríbeme.','Se um dia vier ao Brasil, me chama.'],
+    ['Estamos organizando una jam en ___.','Estamos organizando uma jam em ___.'],
+    ['¿Te gustaría ser juez de nuestra batalla?','Você gostaria de ser jurado da nossa batalha?'],
+    ['¿Te gustaría dar un workshop?','Você gostaria de dar um workshop?'],
+    ['Te podemos hospedar.','A gente pode te hospedar.']
+  ],
+  'Quando não entender': [
+    ['Perdón, ¿puedes repetir?','Desculpa, pode repetir?'],
+    ['¿Puedes hablar un poco más despacio?','Pode falar um pouco mais devagar?'],
+    ['¿Qué significa ___?','O que significa ___?'],
+    ['¿Cómo se dice ___ en español?','Como se diz ___ em espanhol?'],
+    ['Mi español no es perfecto, pero estoy aprendiendo.','Meu espanhol não é perfeito, mas estou aprendendo.']
+  ]
+};
+
+BV.es.callTopics = [
+  'Preséntate: nombre, ciudad, crew y cuánto tiempo llevas bailando breaking.',
+  '¿Quién te inspiró a empezar a bailar breaking?',
+  '¿Cuál es tu paso favorito y por qué?',
+  'Describe la escena de breaking de tu ciudad.',
+  '¿Cuál es la mejor batalla que has visto?',
+  '¿Cómo te preparas para una batalla?',
+  '¿Con qué música te gusta entrenar?',
+  '¿Qué país te gustaría visitar para un evento?',
+  'Háblame de tu crew.',
+  '¿Qué quieres mejorar este año?',
+  'Invita a tu compañero a un evento en tu ciudad.',
+  'Intercambien contactos: pide su Instagram y explica cómo encontrarte.'
+];
+
+BV.es.exercises = {
+  base: [
+    ['Ella ___ de Madrid. (ser)','es'], ['Yo ___ una reserva. (tener)','tengo'],
+    ['¿Tú ___ todos los días? (entrenar)','entrenas'], ['Nosotros ___ a jams los viernes. (ir)','vamos'],
+    ['Mi crew ___ los martes. (entrenar)','entrena'], ['A él le ___ el footwork. (gustar)','gusta'],
+    ['Yo todavía no ___ hacer airflares. (poder)','puedo']
+  ],
+  ongoing: [
+    ['Ellos ___ en el cypher ahora. (estar + bailar)','están bailando'], ['Yo ___ el autobús. (estar + esperar)','estoy esperando'],
+    ['Ella ___ sus windmills. (estar + practicar)','está practicando'], ['Nosotros ___ una jam en Brasil. (estar + organizar)','estamos organizando'],
+    ['El DJ ___ breaks clásicos. (estar + poner)','está poniendo']
+  ],
+  past: [
+    ['Ayer ___ a una batalla. (nosotros, ir)','fuimos'], ['Ella ___ un video la semana pasada. (hacer)','hizo'],
+    ['¿___ las entradas? (tú, comprar)','compraste'], ['Me ___ en la final. (caer)','caí'],
+    ['___ el top 16 el año pasado. (nosotros, ganar)','ganamos'], ['Él me ___ un consejo después de la batalla. (dar)','dio']
+  ],
+  plan: [
+    ['Mañana ___ a hacer un workshop. (yo, ir a)','voy'], ['Creo que ella ___ pronto. (llegar, futuro)','llegará'],
+    ['Nosotros ___ a competir en el dos contra dos. (ir a)','vamos'], ['Te ___ los detalles. (enviar, futuro)','enviaré']
+  ],
+  experience: [
+    ['Yo ___ a Madrid dos veces. (haber + ir)','he ido'], ['Ella nunca ___ una batalla. (haber + juzgar)','ha juzgado'],
+    ['¿Alguna vez ___ un headspin? (tú, haber + intentar)','has intentado'], ['Nosotros ___ en tres países. (haber + competir)','hemos competido'],
+    ['Yo ___ ese paso muchas veces. (haber + ver)','he visto']
+  ]
+};
+
 /* Configurações técnicas.
    siteUrl: endereço do site publicado (ex.: https://seuusuario.github.io/breakverso/).
             Quando preenchido, os links de sala ao vivo apontam para ele.

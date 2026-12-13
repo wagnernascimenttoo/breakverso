@@ -69,8 +69,6 @@ const EN = {
   'Inglês para b-boys e b-girls': 'For b-boys and b-girls worldwide',
   'Inglês na': 'Connect',
   'Prática.': 'Worldwide.',
-  'Da roda ao aeroporto. Treine o inglês das batalhas, workshops e viagens, e converse ao vivo com breakers do mundo todo.':
-    'From the cypher to the airport. Brazilian breakers practice English here. Jump into a live room, swap styles and stories, and pick up some Portuguese too.',
   'Começar a praticar': 'Start practicing',
   'Entrar numa sala ao vivo': 'Join a live room',
   'O que tem no BreakVerso': 'What is in BreakVerso',
@@ -178,7 +176,7 @@ const EN = {
   'Copiar código': 'Copy code',
   'Código recebido': 'Code received',
   'Seu código para compartilhar': 'Your code to share',
-  'Inglês na prática para a cena do breaking. Funciona offline depois da primeira visita.': 'English and Portuguese practice for the breaking scene. Works offline after your first visit.',
+  'Inglês e espanhol na prática para a cena do breaking. Funciona offline depois da primeira visita.': 'English and Spanish practice for the breaking scene. Works offline after your first visit.',
   'Seu inglês no BreakVerso': 'Your profile',
   'Isso ajusta a tutora e as dicas. Dá para mudar quando quiser.': 'This adjusts the tutor and the hints. You can change it anytime.',
   'Nível': 'Level',
@@ -197,7 +195,25 @@ const EN = {
   'Inglês britânico': 'British English',
   'Selecione': 'Select',
   'Fazer teste rápido': 'Quick test',
-  'Salvar e começar': 'Save and start'
+  'Salvar e começar': 'Save and start',
+  'Inglês e espanhol para b-boys e b-girls': 'For b-boys and b-girls worldwide',
+  'Da roda ao aeroporto. Treine o inglês e o espanhol das batalhas, workshops e viagens, e converse ao vivo com breakers do mundo todo.': 'From the cypher to the airport. Brazilian breakers practice English and Spanish here. Jump into a live room, swap styles and stories, and pick up some Portuguese too.',
+  'Estou aprendendo': 'I am learning',
+  'Idioma que você está aprendendo': 'Language you are learning',
+  'Quero aprender': 'I want to learn',
+  'Espanhol de': 'Spanish from',
+  'América Latina': 'Latin America',
+  'Espanha': 'Spain',
+  'Os termos do breaking são usados em inglês no mundo todo. Os exemplos estão em espanhol.': 'Breaking terms are used in English worldwide. The examples are in Spanish.',
+  'Abrir a revisão do dia': "Open today's review",
+  'Meu nível no idioma': 'My level in the language',
+  'Editar meu perfil': 'Edit my profile',
+  'Já publiquei em outro aparelho e quero editar': 'I posted from another device and want to edit',
+  'Cole aqui seu código de edição': 'Paste your edit code here',
+  'Código de edição': 'Edit code',
+  'Editar': 'Edit',
+  'Seu código de edição (guarde para editar em outro aparelho):': 'Your edit code (keep it to edit from another device):',
+  'Apagar meu perfil': 'Delete my profile'
 };
 
 /* Troca os textos fixos da página. Listas com conteúdo (cenas, glossário, frases) ficam de fora. */

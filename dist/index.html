@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BreakVerso | Inglês na Prática para b-boys e b-girls</title>
-<meta name="description" content="Pratique o inglês das batalhas, jams, workshops e viagens, e converse ao vivo com breakers do mundo todo.">
+<meta name="description" content="Pratique o inglês e o espanhol das batalhas, jams, workshops e viagens, e converse ao vivo com breakers do mundo todo.">
 <meta name="theme-color" content="#0d0a16">
 <meta property="og:title" content="BreakVerso | Inglês na Prática">
-<meta property="og:description" content="O inglês da cena do breaking: cypher, batalha, workshop, networking e chamadas ao vivo.">
+<meta property="og:description" content="O inglês e o espanhol da cena do breaking: cypher, batalha, workshop, networking e chamadas ao vivo.">
 <meta property="og:image" content="hero.webp">
 <meta property="og:type" content="website">
 <link rel="manifest" href="manifest.webmanifest">
@@ -70,9 +70,9 @@
 <main id="conteudo">
   <section class="hero" id="inicio">
     <div class="hero-copy">
-      <p class="eyebrow">Inglês para b-boys e b-girls</p>
-      <h1>Inglês na <em>Prática.</em></h1>
-      <p class="lead">Da roda ao aeroporto. Treine o inglês das batalhas, workshops e viagens, e converse ao vivo com breakers do mundo todo.</p>
+      <p class="eyebrow">Inglês e espanhol para b-boys e b-girls</p>
+      <h1><span id="heroLang">Inglês</span> na <em>Prática.</em></h1>
+      <p class="lead">Da roda ao aeroporto. Treine o inglês e o espanhol das batalhas, workshops e viagens, e converse ao vivo com breakers do mundo todo.</p>
       <div class="row">
         <button id="resume" class="primary">Começar a praticar <svg class="ic"><use href="#i-arrow"/></svg></button>
         <a class="btn ghost" href="#sala"><svg class="ic"><use href="#i-video"/></svg>Entrar numa sala ao vivo</a>
@@ -88,6 +88,12 @@
   <section id="praticar" class="section" aria-labelledby="praticarTitle">
     <div class="section-head">
       <div><p class="eyebrow">Treino</p><h2 id="praticarTitle">Sala de treino</h2></div>
+      <div class="target-box"><span class="muted small">Estou aprendendo</span>
+        <div class="seg" role="radiogroup" aria-label="Idioma que você está aprendendo">
+          <label><input type="radio" name="target" value="en"><span>Inglês</span></label>
+          <label><input type="radio" name="target" value="es"><span>Espanhol</span></label>
+        </div>
+      </div>
       <p class="muted">Escolha o modo. Seu progresso fica salvo neste aparelho.</p>
     </div>
     <div class="tabs" role="tablist" aria-label="Modos de prática">
@@ -112,7 +118,7 @@
         <div class="ai-box"><p id="aiStatus" role="status" class="muted small"></p><button class="ghost sm" id="enableAI" hidden>Ativar tutora com IA local</button></div>
         <div id="messages" class="messages" role="log" aria-live="polite" aria-label="Conversa"></div>
         <form id="chatForm" class="composer">
-          <label for="reply" class="sr">Sua resposta em inglês</label>
+          <label for="reply" class="sr" data-target-text>Sua resposta em inglês</label>
           <input required id="reply" maxlength="700" autocomplete="off" placeholder="Escreva sua resposta em inglês…" lang="en">
           <button class="primary icon-btn" aria-label="Enviar"><svg class="ic"><use href="#i-send"/></svg></button>
         </form>
@@ -145,7 +151,7 @@
           <label class="field">Frases de <select id="pronSource"><option value="scenes">Cenas</option><option value="phrases">Networking</option><option value="glossary">Glossário</option></select></label>
           <span class="chip" id="pronBest" title="Melhor nota nesta frase"></span>
         </div>
-        <p class="muted small">Ouça, aperte o microfone e fale a frase em inglês. O app mostra palavra por palavra o que saiu claro.</p>
+        <p class="muted small" data-target-text>Ouça, aperte o microfone e fale a frase em inglês. O app mostra palavra por palavra o que saiu claro.</p>
         <p id="pronTarget" class="pron-target" lang="en"></p>
         <div class="row pron-actions">
           <button class="ghost" id="pronListen"><svg class="ic"><use href="#i-volume"/></svg>Ouvir</button>
@@ -161,6 +167,7 @@
           <label class="field">Categoria <select id="glossCat"></select></label>
           <label class="field grow">Buscar <input id="glossSearch" type="search" placeholder="freeze, roda, jurado…"></label>
         </div>
+        <p id="glossNote" class="muted small" hidden>Os termos do breaking são usados em inglês no mundo todo. Os exemplos estão em espanhol.</p>
         <ul id="glossList" class="gloss"></ul>
         <div class="quiz">
           <h3>Quiz rápido</h3>
@@ -174,7 +181,7 @@
       <div id="verbs" role="tabpanel" aria-labelledby="tab-verbs" tabindex="0" hidden>
         <label class="field">Tempo verbal <select id="tense"><option value="base">Presente</option><option value="ongoing">Ações em andamento</option><option value="past">Passado</option><option value="plan">Planos</option><option value="experience">Experiências</option></select></label>
         <p id="verbQuestion" class="big" lang="en"></p>
-        <form id="verbForm" class="composer"><label for="verbReply" class="sr">Complete em inglês</label><input id="verbReply" required autocomplete="off" placeholder="Complete em inglês" lang="en"><button class="primary">Conferir</button></form>
+        <form id="verbForm" class="composer"><label for="verbReply" class="sr" data-target-text>Complete em inglês</label><input id="verbReply" required autocomplete="off" placeholder="Complete em inglês" lang="en"><button class="primary">Conferir</button></form>
         <p id="verbResult" role="status"></p>
         <button class="ghost sm" id="nextVerb">Próximo exercício <svg class="ic"><use href="#i-arrow"/></svg></button>
       </div>
@@ -203,7 +210,7 @@
         <p id="stats" class="muted"></p>
         <ul id="history" class="history"></ul>
         <div class="row">
-          <button id="review" class="primary">Revisar os verbos</button>
+          <button id="review" class="primary">Abrir a revisão do dia</button>
           <button id="clearProgress" class="ghost">Apagar meu progresso</button>
         </div>
       </div>
@@ -258,8 +265,15 @@
             <label class="field grow">Buscar <input id="muralSearch" type="search" placeholder="cidade, país, crew…"></label>
             <label class="field">Fala <select id="muralLang"><option value="">Qualquer idioma</option><option value="english">Inglês</option><option value="portugu">Português</option><option value="spanish">Espanhol</option></select></label>
           </div>
-          <button class="primary" id="muralOpen"><svg class="ic"><use href="#i-users"/></svg>Publicar meu perfil</button>
+          <div class="row">
+            <button class="ghost" id="muralEdit" hidden><svg class="ic"><use href="#i-pen"/></svg>Editar meu perfil</button>
+            <button class="primary" id="muralOpen"><svg class="ic"><use href="#i-users"/></svg>Publicar meu perfil</button>
+          </div>
         </div>
+        <details class="edit-code" id="muralCodeBox">
+          <summary>Já publiquei em outro aparelho e quero editar</summary>
+          <form id="editCodeForm" class="composer"><label for="editCode" class="sr">Código de edição</label><input id="editCode" required autocomplete="off" spellcheck="false" placeholder="Cole aqui seu código de edição"><button class="ghost">Editar</button></form>
+        </details>
         <p id="muralStatus" class="muted small" role="status"></p>
         <ul id="muralList" class="mural"></ul>
       </div>
@@ -340,7 +354,7 @@
 </main>
 
 <footer class="footer">
-  <div><a href="#inicio" class="logo">BREAK<span>VERSO</span></a><p class="muted small">Inglês na prática para a cena do breaking. Funciona offline depois da primeira visita.</p></div>
+  <div><a href="#inicio" class="logo">BREAK<span>VERSO</span></a><p class="muted small">Inglês e espanhol na prática para a cena do breaking. Funciona offline depois da primeira visita.</p></div>
   <p class="muted small" id="netStatus"></p>
 </footer>
 
@@ -356,26 +370,32 @@
       <label class="field">Cidade<input id="mCity" maxlength="40"></label>
       <label class="field">País<input id="mCountry" maxlength="40" value="Brasil"></label>
       <label class="field">Crew<input id="mCrew" maxlength="40"></label>
-      <label class="field">Nível de inglês<select id="mLevel"><option>Iniciante</option><option>Intermediário</option><option>Avançado</option><option>Nativo</option></select></label>
+      <label class="field">Meu nível no idioma<select id="mLevel"><option>Iniciante</option><option>Intermediário</option><option>Avançado</option><option>Nativo</option></select></label>
       <label class="field">Falo<input id="mSpeaks" maxlength="60" value="Português"></label>
       <label class="field">Quero praticar<input id="mWants" maxlength="60" value="English"></label>
     </div>
     <label class="field">Quando posso (dias e horários)<input id="mAvail" maxlength="80" placeholder="Seg e qua à noite (horário de Brasília)"></label>
     <label class="field">Sobre você<textarea id="mBio" maxlength="280" placeholder="Seu estilo, eventos que vai, o que quer trocar…"></textarea></label>
     <label class="check"><input type="checkbox" id="mOk" required> Concordo em deixar esses dados públicos no mural.</label>
+    <div id="mCodeBox" class="code-box" hidden>
+      <span class="muted small">Seu código de edição (guarde para editar em outro aparelho):</span>
+      <div class="composer"><input id="mCode" readonly spellcheck="false"><button type="button" class="ghost sm" id="mCodeCopy"><svg class="ic"><use href="#i-copy"/></svg>Copiar</button></div>
+    </div>
     <p id="mStatus" class="small" role="status"></p>
-    <div class="row end"><button type="button" class="ghost" id="mCancel">Cancelar</button><button class="primary" id="mSend">Publicar</button></div>
+    <div class="row between"><button type="button" class="ghost danger-text" id="mDelete" hidden>Apagar meu perfil</button><div class="row end"><button type="button" class="ghost" id="mCancel">Cancelar</button><button class="primary" id="mSend">Publicar</button></div></div>
   </form>
 </dialog>
 
 <dialog id="profile" aria-labelledby="profileTitle">
   <form id="profileForm">
-    <h2 id="profileTitle">Seu inglês no BreakVerso</h2>
+    <h2 id="profileTitle" data-target-text>Seu inglês no BreakVerso</h2>
     <p class="muted small">Isso ajusta a tutora e as dicas. Dá para mudar quando quiser.</p>
     <label class="field">Nível<select id="level"><option>Ainda não sei</option><option>Iniciante</option><option>Intermediário</option><option>Avançado</option></select></label>
     <label class="field">Objetivo<select id="goal"><option>Ainda não sei</option><option>Batalhar em eventos fora do Brasil</option><option>Fazer workshops</option><option>Fazer contatos com breakers estrangeiros</option><option>Receber gringos no Brasil</option><option>Viajar</option></select></label>
-    <label class="field">Variedade<select id="dialect"><option value="both">Os dois</option><option value="us">Inglês americano</option><option value="uk">Inglês britânico</option><option value="unknown">Ainda não sei</option></select></label>
-    <div id="testBox" hidden><label class="field">Complete “Yesterday I ___ to a battle.” <select id="testAnswer"><option value="">Selecione</option><option>go</option><option>went</option><option>going</option></select></label><p id="testResult" role="status"></p></div>
+    <label class="field">Quero aprender<select id="target"><option value="en">Inglês</option><option value="es">Espanhol</option></select></label>
+    <label class="field" id="dialectEsBox">Espanhol de<select id="dialectEs"><option value="latam">América Latina</option><option value="es">Espanha</option></select></label>
+    <label class="field" id="dialectBox">Variedade<select id="dialect"><option value="both">Os dois</option><option value="us">Inglês americano</option><option value="uk">Inglês britânico</option><option value="unknown">Ainda não sei</option></select></label>
+    <div id="testBox" hidden><label class="field"><span id="testLabel">Complete “Yesterday I ___ to a battle.”</span> <select id="testAnswer"></select></label><p id="testResult" role="status"></p></div>
     <div class="row end"><button type="button" class="ghost" id="test">Fazer teste rápido</button><button class="primary">Salvar e começar</button></div>
   </form>
 </dialog>

@@ -1,4 +1,4 @@
-BreakVerso | Inglês na Prática para b-boys e b-girls (versão 4)
+BreakVerso | Inglês e Espanhol na Prática para b-boys e b-girls (versão 7)
 
 COMO ABRIR
 1. No Windows, extraia todo o ZIP.
@@ -8,13 +8,19 @@ COMO ABRIR
 4. Opcional: clique em "Instalar app" no topo (Chrome/Edge) para ter o BreakVerso
    como aplicativo. Depois da primeira visita, a prática funciona até sem internet.
 
-IDIOMA
+IDIOMA DE ESTUDO
+- Na Sala de treino, escolha "Estou aprendendo: Inglês ou Espanhol" (também no
+  perfil, botão de ajustes). Cenas, verbos, pronúncia, revisão e Kit mudam de
+  idioma. O progresso de cada idioma fica separado. Os termos do glossário
+  continuam em inglês (são usados assim no mundo todo), com exemplos em espanhol.
+
+IDIOMA DA INTERFACE
 - Botão PT/EN no topo. Quem tem o navegador em outra língua já abre em inglês,
   então o parceiro estrangeiro entende a Sala ao vivo e o Kit. Link direto em
   inglês: acrescente ?lang=en ao endereço.
 
 SITE PUBLICADO
-- Endereço: https://wagnernascimenttoo.github.io/breakverso/ (depois de publicado)
+- Endereço: https://wagnernascimenttoo.github.io/breakverso/
 - Todo envio para o repositório "breakverso" no GitHub atualiza o site sozinho.
 
 O QUE TEM NO APP
@@ -22,7 +28,12 @@ O QUE TEM NO APP
   Fotos e vídeos, Progresso (XP, dias seguidos, cenas completas).
 - Revisão: o que você erra volta em 1, 3, 7, 16 e 35 dias até fixar.
 - Pronúncia: fale a frase e veja palavra por palavra o que saiu claro (Chrome, Edge, Safari).
-- Kit de networking: sua apresentação e uma DM prontas em inglês + frases prontas.
+- Kit de networking: sua apresentação e uma DM prontas (inglês ou espanhol) + frases prontas.
+- Mural de parceiros: publique seu perfil para achar parceiros de treino.
+  Para mudar ou apagar depois, use "Editar meu perfil". Em outro aparelho, abra
+  "Já publiquei em outro aparelho" e cole o código de edição (ele aparece na
+  tela de edição; guarde-o). Exige rodar uma vez o arquivo supabase/mural-editar.sql
+  no Supabase.
 - Sala ao vivo: clique em Criar sala, mande o código (ex.: K7Q-4MZ) ou o link
   para o parceiro, e ele clica em Entrar. Áudio/vídeo direto entre os aparelhos,
   com chat de texto e assuntos para a conversa. Não é gravado.
@@ -40,7 +51,7 @@ SALA AO VIVO: O QUE PRECISA SABER
   em dados.js).
 
 ONDE EDITAR (pasta dist)
-- dados.js   -> conteúdo (cenas, glossário, frases, exercícios) e configurações
+- dados.js   -> conteúdo (cenas, glossário, frases, exercícios; bloco BV.es = espanhol) e configurações
 - i18n.js    -> textos da interface em inglês
 - index.html -> telas      - style.css -> visual      - app.js -> funcionamento
 - sw.js      -> modo offline (aumente o número em CACHE ao publicar mudanças)

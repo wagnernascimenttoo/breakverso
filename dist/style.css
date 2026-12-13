@@ -310,3 +310,14 @@ input[type=file]{width:100%;max-width:100%;font-size:.85rem}
 .srs-stats{font-weight:600}
 .srs-card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:10px}
 .pre{white-space:pre-wrap}
+
+/* Idioma de estudo e edição do perfil no mural */
+.target-box{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.target-box .seg{margin:0}
+.edit-code{margin:6px 0 12px}
+.edit-code summary{cursor:pointer;color:var(--violet);font-weight:600;font-size:.92rem}
+.edit-code form{margin-top:10px}
+.code-box{margin-top:12px;display:grid;gap:6px}
+.code-box input{font-family:ui-monospace,Consolas,monospace;font-size:.82rem}
+.danger-text{color:var(--bad)}
+.mural li.mine{border-color:var(--violet);box-shadow:0 0 0 1px var(--violet) inset}
