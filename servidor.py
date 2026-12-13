@@ -15,7 +15,7 @@ DIST = Path(__file__).resolve().parent / "dist"
 ROUTES = {"/", "/index.html", "/app.js", "/dados.js", "/i18n.js", "/style.css", "/hero.webp",
           "/peerjs.min.js", "/sw.js", "/manifest.webmanifest",
           "/icon-192.png", "/icon-512.png", "/icon-512-maskable.png",
-          "/privacidade.html", "/og.jpg"}
+          "/privacidade.html", "/og.jpg", "/leaflet.js", "/leaflet.css"}
 HOSTS = {f"{HOST}:{PORT}", f"localhost:{PORT}"}
 
 class SiteHandler(SimpleHTTPRequestHandler):

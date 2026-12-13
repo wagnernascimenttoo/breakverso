@@ -4,7 +4,7 @@
    6 Abas · 7 Conversar · 8 Glossário e frases · 9 Kit · 10 Sala ao vivo
    11 Rodapé, avisos e diálogos · 12 Larguras (nada sai das caixas) e celular
    13 Pronúncia · 14 Mural · 15 Revisão · 16 Idioma de estudo e edição
-   17 Agenda · 18 Segurança, contato e privacidade
+   17 Agenda · 18 Segurança, contato e privacidade · 19 Spots de treino (mapa)
    Cores: mude as variáveis em :root (--violet, --pink, --bg...).
    ========================================================= */
 /* 1. Base e cores */
@@ -253,12 +253,12 @@ input[type=file]{width:100%;max-width:100%;font-size:.85rem}
 @media (max-width:360px){
   #streakChip{display:none}
 }
-@media (max-width:1040px){
+@media (max-width:1200px){
   .hide-sm,#install span{display:none}
   nav a{padding:8px 9px}
   .topbar-in{gap:12px}
 }
-@media (max-width:940px){
+@media (max-width:1020px){
   nav{display:none}
   .top-actions{margin-left:auto}
 }
@@ -337,3 +337,23 @@ input[type=file]{width:100%;max-width:100%;font-size:.85rem}
 .legal p,.legal li{color:var(--sub);line-height:1.65}
 .legal strong{color:var(--ink)}
 .legal-back{margin-top:36px}
+/* 19. Spots de treino: mapa (Leaflet), modo de marcar ponto e cards */
+.spot-map{height:clamp(300px,52vh,480px);margin:14px 0 8px;border-radius:16px;border:1px solid var(--line2);overflow:hidden;background:var(--bg2);display:grid;place-items:center;position:relative;z-index:0}
+.spot-map.leaflet-container{display:block;font:inherit;background:#1b1626}
+.spot-map .leaflet-tile-pane{filter:invert(1) hue-rotate(200deg) brightness(.85) contrast(.9) saturate(.6)}
+.spot-map.picking{cursor:crosshair;border-color:var(--pink);box-shadow:0 0 0 3px #ff547933}
+.spot-map .leaflet-control-attribution{background:#120e1ecc;color:var(--muted);font-size:.68rem}
+.spot-map .leaflet-control-attribution a{color:var(--violet)}
+.spot-map .leaflet-bar a{background:var(--panel2);color:var(--ink);border-color:var(--line2)}
+.spot-map .leaflet-bar a:hover{background:var(--line2)}
+.spot-map .leaflet-popup-content-wrapper,.spot-map .leaflet-popup-tip{background:var(--panel);color:var(--ink);border:1px solid var(--line2);box-shadow:0 10px 30px #000a}
+.spot-map .leaflet-popup-close-button{color:var(--sub)!important}
+.spot-pop{display:flex;flex-direction:column;gap:3px;font-size:.86rem;max-width:220px;overflow-wrap:anywhere}
+.spot-pop span{color:var(--sub)}
+.spot-map .spot-pop a{color:var(--violet);font-weight:700;margin-top:4px}
+.pick-hint{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 0;padding:10px 14px;border-radius:12px;background:#ff54791a;border:1px solid #ff547955;font-weight:600}
+.pick-hint[hidden]{display:none}
+.spots li .dot{flex:none;width:14px;height:14px;border-radius:50%;margin-top:6px;border:2px solid var(--bg)}
+.spots li h3{margin:0;font-size:1.02rem}
+.spots li .meta{color:var(--sub);font-size:.86rem}
+.spots li .bio{margin:0;color:var(--sub);font-size:.9rem}

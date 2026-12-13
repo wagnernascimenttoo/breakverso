@@ -692,7 +692,7 @@ const KIT = {
   }
 }[TARGET];
 /* Limpa o Instagram digitado: aceita @usuario, usuario ou o link do perfil */
-const handleOf = v => String(v || '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/[/?#].*$/, '');
+const handleOf = v => String(v || '').trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/[/?#].*$/, '');
 /* Monta a apresentação e a DM do Kit com os dados do formulário */
 function buildKit() {
   const raw = Object.fromEntries(kitFields.map(id => [id, el(id).value.trim()]));
@@ -1126,16 +1126,20 @@ function partnerCard(p) {
     make('div', {className: 'row'}, call, make('a', {className: 'btn ghost sm', href: 'https://instagram.com/' + encodeURIComponent(h), target: '_blank', rel: 'noopener noreferrer', textContent: '@' + h}),
       state.myPost?.id === p.id ? '' : reportButton(p)));
 }
-/* Denúncia: abre o diálogo; cada perfil só pode ser denunciado uma vez por aparelho */
+/* Denúncia de perfil do mural ou de spot: abre o diálogo; cada item só pode ser denunciado uma vez por aparelho */
 let reporting = null;
-/* Botão de denunciar um perfil */
-function reportButton(p) {
-  const b = make('button', {className: 'ghost sm report-btn', type: 'button', title: L('Denunciar perfil', 'Report profile')}, icon('flag'));
-  b.setAttribute('aria-label', L('Denunciar ', 'Report ') + p.name);
+/* Botão de denunciar. item = perfil do mural ou {id, label, kind: 'spot'} */
+function reportButton(item) {
+  const spot = item.kind === 'spot', label = spot ? item.label : item.name + ' · @' + handleOf(item.instagram);
+  const b = make('button', {className: 'ghost sm report-btn', type: 'button', title: spot ? L('Denunciar spot', 'Report spot') : L('Denunciar perfil', 'Report profile')}, icon('flag'));
+  b.setAttribute('aria-label', L('Denunciar ', 'Report ') + (spot ? item.label : item.name));
   b.onclick = () => {
-    if ((state.reported || []).includes(p.id)) { toast(L('Você já denunciou este perfil. Obrigado!', 'You already reported this profile. Thanks!')); return; }
-    reporting = p; el('reportWho').textContent = p.name + ' · @' + handleOf(p.instagram);
-    el('rNote').value = ''; el('rStatus').textContent = ''; el('reportDialog').showModal();
+    if ((state.reported || []).includes(item.id)) { toast(L('Você já denunciou isto. Obrigado!', 'You already reported this. Thanks!')); return; }
+    reporting = {id: item.id, table: spot ? 'spot_reports' : 'reports', col: spot ? 'spot_id' : 'partner_id'};
+    el('reportTitle').textContent = spot ? L('Denunciar spot', 'Report spot') : L('Denunciar perfil', 'Report profile');
+    for (const o of el('rReason').options) o.hidden = o.dataset.for && o.dataset.for !== (spot ? 'spot' : 'partner');
+    el('rReason').value = spot ? 'nao_existe' : 'spam';
+    el('reportWho').textContent = label; el('rNote').value = ''; el('rStatus').textContent = ''; el('reportDialog').showModal();
   };
   return b;
 }
@@ -1188,8 +1192,8 @@ else {
     e.preventDefault(); if (!reporting) return;
     el('rSend').disabled = true;
     try {
-      await sb('/rest/v1/reports', {method: 'POST', headers: {Prefer: 'return=minimal'},
-        body: JSON.stringify({partner_id: reporting.id, reason: el('rReason').value, note: el('rNote').value.trim() || null})});
+      await sb('/rest/v1/' + reporting.table, {method: 'POST', headers: {Prefer: 'return=minimal'},
+        body: JSON.stringify({[reporting.col]: reporting.id, reason: el('rReason').value, note: el('rNote').value.trim() || null})});
       state.reported = [...(state.reported || []), reporting.id].slice(-200); save();
       el('reportDialog').close(); toast(L('Denúncia enviada. Obrigado por cuidar da comunidade!', 'Report sent. Thanks for looking after the community!'));
     } catch { el('rStatus').textContent = L('Não deu para enviar agora. Tente de novo em instantes.', 'Could not send right now. Try again in a moment.'); }
@@ -1237,7 +1241,165 @@ else {
 }
 
 /* =========================================================
-   20. Fale com a gente (tabela feedback no Supabase)
+   20. Spots de treino (mapa Leaflet + OpenStreetMap, tabela spots no Supabase)
+   O mapa só é carregado quando a seção aparece na tela. Leaflet fica em window.leaflet
+   (o nome L já é a função de tradução do i18n.js).
+   ========================================================= */
+const SPOT_COLS = 'id,name,kind,city,country,place,schedule,free,instagram,notes,lat,lng,created_at';
+const SPOT_KINDS = {praca: ['Praça / rua', 'Park / street'], estudio: ['Estúdio / academia', 'Studio / gym'], treino: ['Treino aberto', 'Open session'], outro: ['Outro', 'Other']};
+const SPOT_COLORS = {praca: '#3ddc97', estudio: '#b091ff', treino: '#ff5479', outro: '#ffcc66'};
+let spots = [], spotMap = null, spotLayer = null, spotMarkers = new Map(), spotPicking = false, spotPin = null, spotDraft = null;
+/* Nome do tipo de spot no idioma da interface */
+const spotKindName = k => L(...(SPOT_KINDS[k] || SPOT_KINDS.outro));
+/* Carrega um arquivo JS ou CSS uma vez só */
+function loadAsset(src) {
+  return new Promise((ok, fail) => {
+    const css = src.endsWith('.css'), n = css ? make('link', {rel: 'stylesheet', href: src}) : make('script', {src});
+    n.onload = ok; n.onerror = fail; document.head.append(n);
+  });
+}
+/* Cria o mapa: fundo OpenStreetMap escurecido, zoom e clique para cadastrar */
+async function initSpotMap() {
+  await Promise.all([loadAsset('leaflet.css'), loadAsset('leaflet.js')]);
+  const LF = window.leaflet;
+  spotMap = LF.map('spotMap', {worldCopyJump: true, scrollWheelZoom: false, minZoom: 2}).setView([0, 0], 2);
+  el('spotMap').querySelector('p')?.remove();
+  spotMap.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+  LF.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(spotMap);
+  spotLayer = LF.layerGroup().addTo(spotMap);
+  spotMap.on('focus', () => spotMap.scrollWheelZoom.enable());
+  spotMap.on('blur', () => spotMap.scrollWheelZoom.disable());
+  spotMap.on('click', e => { if (spotPicking) openSpotForm(e.latlng.lat, e.latlng.lng); });
+}
+/* Busca os spots no Supabase (só os que não foram escondidos por denúncia) */
+async function loadSpots() {
+  el('spotStatus').textContent = L('Carregando…', 'Loading…');
+  try { spots = await sb('/rest/v1/spots?select=' + SPOT_COLS + '&order=created_at.desc&limit=1000') || []; }
+  catch (err) {
+    spots = [];
+    /* Tabela ainda não criada (spots.sql não rodado): mostra o aviso de "em breve" */
+    if (err.status === 404 || /spots/.test(err.detail)) { el('spotsOn').hidden = true; el('spotsOff').hidden = false; return; }
+    el('spotStatus').textContent = L('Não deu para carregar os spots agora. Confira a internet.', 'Could not load the spots right now. Check your internet.'); return;
+  }
+  renderSpots(true);
+}
+/* Desenha os pontos no mapa e os cards na lista, com busca e filtro de tipo */
+function renderSpots(fit = false) {
+  const q = normalize(el('spotSearch').value), kind = el('spotKind').value;
+  const list = spots.filter(s => (!kind || s.kind === kind) && (!q || normalize([s.name, s.city, s.country, s.place, s.notes, s.instagram].join(' ')).includes(q)));
+  el('spotStatus').textContent = spots.length ? list.length + L(' spot(s). Confirme o horário com a crew local antes de ir.', ' spot(s). Confirm the time with the local crew before you go.')
+    : L('Nenhum spot ainda. Cadastre o lugar onde você treina!', 'No spots yet. Add the place where you train!');
+  el('spotList').replaceChildren(...list.slice(0, 60).map(spotCard));
+  if (!spotMap) return;
+  const LF = window.leaflet; spotLayer.clearLayers(); spotMarkers.clear();
+  for (const s of list) {
+    const m = LF.circleMarker([s.lat, s.lng], {radius: 8, weight: 2, color: '#0d0a16', fillColor: SPOT_COLORS[s.kind] || SPOT_COLORS.outro, fillOpacity: .95})
+      .bindPopup(() => spotPopup(s)).addTo(spotLayer);
+    spotMarkers.set(s.id, m);
+  }
+  if (fit && list.length) spotMap.fitBounds(list.map(s => [s.lat, s.lng]), {padding: [30, 30], maxZoom: 12});
+}
+/* Link do Google Maps com a rota até o spot */
+const routeUrl = s => 'https://www.google.com/maps/dir/?api=1&destination=' + s.lat.toFixed(6) + ',' + s.lng.toFixed(6);
+/* Conteúdo do balão que abre ao tocar num ponto do mapa */
+function spotPopup(s) {
+  return make('div', {className: 'spot-pop'}, make('b', {textContent: s.name}), make('span', {textContent: spotKindName(s.kind) + ' · ' + [s.city, s.country].join(', ')}),
+    s.schedule ? make('span', {textContent: s.schedule}) : '',
+    make('a', {href: routeUrl(s), target: '_blank', rel: 'noopener noreferrer', textContent: L('Como chegar', 'Directions')}));
+}
+/* Card de um spot na lista */
+function spotCard(s) {
+  const h = handleOf(s.instagram);
+  const view = make('button', {className: 'ghost sm', type: 'button'}, icon('pin'), document.createTextNode(L('Ver no mapa', 'Show on map')));
+  view.onclick = () => {
+    const m = spotMarkers.get(s.id); if (!m) return;
+    el('spotMap').scrollIntoView({behavior: smooth(), block: 'center'});
+    spotMap.flyTo([s.lat, s.lng], 15, {animate: !reduceMotion, duration: 1.2}); spotMap.once('moveend', () => m.openPopup());
+  };
+  const tags = [spotKindName(s.kind), s.free ? L('Gratuito', 'Free') : L('Pago', 'Paid'), s.schedule].filter(Boolean);
+  return make('li', {className: 'spot'},
+    make('span', {className: 'dot', style: 'background:' + (SPOT_COLORS[s.kind] || SPOT_COLORS.outro)}),
+    make('div', {}, make('h3', {textContent: s.name}), make('div', {className: 'meta', textContent: [s.city, s.country].join(', ') + (s.place ? ' · ' + s.place : '')}),
+      make('div', {className: 'tags'}, ...tags.map(t => make('span', {textContent: t}))),
+      s.notes ? make('p', {className: 'bio', textContent: s.notes}) : '',
+      make('div', {className: 'row'}, view, make('a', {className: 'btn ghost sm', href: routeUrl(s), target: '_blank', rel: 'noopener noreferrer'}, icon('arrow'), document.createTextNode(L('Como chegar', 'Directions'))),
+        h ? make('a', {className: 'btn ghost sm', href: 'https://instagram.com/' + encodeURIComponent(h), target: '_blank', rel: 'noopener noreferrer', textContent: '@' + h}) : '',
+        reportButton({id: s.id, label: s.name + ' · ' + [s.city, s.country].join(', '), kind: 'spot'}))));
+}
+/* Liga ou desliga o modo "toque no mapa para marcar o spot" */
+function setSpotPicking(on) {
+  spotPicking = on; el('spotPick').hidden = !on; el('spotMap').classList.toggle('picking', on);
+  if (on) el('spotMap').scrollIntoView({behavior: smooth(), block: 'center'});
+}
+/* Abre o formulário de cadastro com o ponto escolhido no mapa */
+function openSpotForm(lat, lng) {
+  setSpotPicking(false); setSpotPoint(lat, lng);
+  el('sStatus').textContent = ''; el('sOk').checked = false;
+  const k = state.kit || {};
+  if (!el('sCity').value && k.inCity) el('sCity').value = k.inCity;
+  if (!el('sCountry').value) el('sCountry').value = LANG === 'pt' ? 'Brasil' : '';
+  el('spotDialog').showModal();
+}
+/* Guarda o ponto escolhido e mostra um alfinete provisório no mapa */
+function setSpotPoint(lat, lng) {
+  spotDraft = {lat: +lat.toFixed(6), lng: +lng.toFixed(6)};
+  el('sWhere').textContent = L('Ponto no mapa: ', 'Map point: ') + spotDraft.lat.toFixed(4) + ', ' + spotDraft.lng.toFixed(4);
+  if (spotPin) spotPin.remove();
+  spotPin = window.leaflet.circleMarker([lat, lng], {radius: 10, weight: 3, color: '#fff', fillColor: '#ff5479', fillOpacity: 1}).addTo(spotMap);
+}
+/* Pede a localização do aparelho (só usada para centralizar ou marcar o ponto; não é enviada sozinha) */
+function myPosition() {
+  return new Promise((ok, fail) => {
+    if (!navigator.geolocation) { fail(new Error('geo')); return; }
+    navigator.geolocation.getCurrentPosition(p => ok([p.coords.latitude, p.coords.longitude]), fail, {enableHighAccuracy: true, timeout: 10000, maximumAge: 60000});
+  });
+}
+if (!SB) { el('spotsOn').hidden = true; el('spotsOff').hidden = false; }
+else {
+  let spotTimer;
+  el('spotSearch').oninput = () => { clearTimeout(spotTimer); spotTimer = setTimeout(() => renderSpots(true), 150); };
+  el('spotKind').onchange = () => renderSpots(true);
+  el('spotAdd').onclick = () => setSpotPicking(!spotPicking);
+  el('spotPickCancel').onclick = () => setSpotPicking(false);
+  el('spotNear').onclick = async () => {
+    try { const pos = await myPosition(); spotMap?.flyTo(pos, 12, {animate: !reduceMotion, duration: 1.2}); }
+    catch { toast(L('Não deu para pegar sua localização. Libere a localização no navegador.', 'Could not get your location. Allow location in your browser.')); }
+  };
+  el('sGeo').onclick = async () => {
+    try { const [lat, lng] = await myPosition(); setSpotPoint(lat, lng); spotMap.setView([lat, lng], 16); }
+    catch { el('sStatus').textContent = L('Não deu para pegar sua localização. Libere a localização no navegador.', 'Could not get your location. Allow location in your browser.'); }
+  };
+  el('sCancel').onclick = () => el('spotDialog').close();
+  el('spotDialog').addEventListener('close', () => { if (spotPin) { spotPin.remove(); spotPin = null; } });
+  el('spotForm').onsubmit = async e => {
+    e.preventDefault(); if (!spotDraft) return;
+    const val = id => el(id).value.trim() || null, h = handleOf(el('sInsta').value);
+    if (h && !/^[A-Za-z0-9._]{1,30}$/.test(h)) { el('sStatus').textContent = L('Instagram inválido. Use só o @usuario.', 'Invalid Instagram. Use just your @username.'); return; }
+    const body = {name: val('sName'), kind: el('sKind').value, city: val('sCity'), country: val('sCountry'), place: val('sPlace'), schedule: val('sSchedule'),
+      free: el('sFree').checked, instagram: h ? '@' + h : null, notes: val('sNotes'), ...spotDraft};
+    el('sSend').disabled = true; el('sStatus').textContent = L('Salvando…', 'Saving…');
+    try {
+      await sb('/rest/v1/spots', {method: 'POST', headers: {Prefer: 'return=minimal'}, body: JSON.stringify(body)});
+      addXP(15); toast(L('Spot cadastrado! Valeu por ajudar a cena.', 'Spot added! Thanks for helping the scene.'), 'xp');
+      for (const id of ['sName', 'sPlace', 'sSchedule', 'sInsta', 'sNotes']) el(id).value = '';
+      el('spotDialog').close(); loadSpots();
+    } catch (err) {
+      el('sStatus').textContent = /spot_duplicado/.test(err.detail) ? L('Esse spot já está no mapa nessa cidade.', 'This spot is already on the map in this city.')
+        : /limite_por_hora/.test(err.detail) ? L('Muitos spots novos agora. Tente de novo daqui a pouco.', 'Too many new spots right now. Try again soon.')
+        : L('Não deu para salvar agora. Tente de novo em instantes.', 'Could not save right now. Try again in a moment.');
+    } finally { el('sSend').disabled = false; }
+  };
+  /* Só baixa o Leaflet e os spots quando a seção chega perto da tela */
+  const startSpots = () => initSpotMap().catch(() => { el('spotMap').hidden = true; }).finally(loadSpots);
+  if ('IntersectionObserver' in window) {
+    const o = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { o.disconnect(); startSpots(); } }, {rootMargin: '300px'});
+    o.observe(el('spots'));
+  } else startSpots();
+}
+
+/* =========================================================
+   21. Fale com a gente (tabela feedback no Supabase)
    ========================================================= */
 if (!SB) el('contato').hidden = true;
 el('contactForm').onsubmit = async e => {
@@ -1254,7 +1416,7 @@ el('contactForm').onsubmit = async e => {
 };
 
 /* =========================================================
-   21. Idioma da interface, app instalável e modo offline
+   22. Idioma da interface, app instalável e modo offline
    ========================================================= */
 /* Botão de idioma: passa para o próximo (PT -> EN -> ES -> PT) */
 const NEXT_LANG = LANGS[(LANGS.indexOf(LANG) + 1) % LANGS.length];

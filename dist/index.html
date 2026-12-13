@@ -52,6 +52,8 @@
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
 </svg>
 
@@ -65,6 +67,7 @@
       <a href="#praticar">Praticar</a>
       <a href="#kit">Networking</a>
       <a href="#agenda">Agenda</a>
+      <a href="#spots">Spots</a>
       <a href="#mural">Mural</a>
       <a href="#sala">Sala ao vivo</a>
     </nav>
@@ -309,6 +312,31 @@
     </div>
   </section>
 
+  <!-- ============ Spots de treino: mapa (Leaflet + OpenStreetMap), lista, busca e cadastro (tabela spots no Supabase; app.js, seção 20) ============ -->
+  <section id="spots" class="section" aria-labelledby="spotsTitle">
+    <div class="section-head">
+      <div><p class="eyebrow">Spots</p><h2 id="spotsTitle">Onde treinar pelo mundo</h2></div>
+      <p class="muted">Praças, estúdios e treinos abertos cadastrados pela comunidade. Vai viajar? Ache onde treinar. Conhece um spot? Coloque no mapa.</p>
+    </div>
+    <div id="spotsOff" class="panel" hidden><p class="muted">O mapa de spots está sendo preparado e abre em breve.</p></div>
+    <div id="spotsOn" class="panel">
+      <div class="row between">
+        <div class="row">
+          <label class="field grow">Buscar <input id="spotSearch" type="search" placeholder="cidade, país, spot…"></label>
+          <label class="field">Tipo <select id="spotKind"><option value="">Todos os tipos</option><option value="praca">Praça / rua</option><option value="estudio">Estúdio / academia</option><option value="treino">Treino aberto</option><option value="outro">Outro</option></select></label>
+        </div>
+        <div class="row">
+          <button class="ghost" id="spotNear" type="button"><svg class="ic"><use href="#i-locate"/></svg>Perto de mim</button>
+          <button class="primary" id="spotAdd" type="button"><svg class="ic"><use href="#i-pin"/></svg>Cadastrar um spot</button>
+        </div>
+      </div>
+      <p id="spotPick" class="pick-hint" role="status" hidden>Toque no mapa onde fica o spot. <button type="button" class="ghost sm" id="spotPickCancel">Cancelar</button></p>
+      <div id="spotMap" class="spot-map" role="region" aria-label="Mapa de spots"><p class="muted small">Carregando mapa…</p></div>
+      <p id="spotStatus" class="muted small" role="status"></p>
+      <ul id="spotList" class="events spots"></ul>
+    </div>
+  </section>
+
   <!-- ============ Mural de parceiros: perfis no Supabase, editar e denunciar (app.js, seção 19) ============ -->
   <section id="mural" class="section" aria-labelledby="muralTitle">
     <div class="section-head">
@@ -438,15 +466,38 @@
 <!-- Avisos rápidos (toasts) -->
 <div id="toasts" class="toasts" aria-live="polite"></div>
 
-<!-- Denunciar um perfil do mural (tabela reports no Supabase; 3 denúncias escondem o perfil) -->
+<!-- Denunciar um perfil do mural ou um spot (tabelas reports e spot_reports no Supabase; 3 denúncias escondem o item) -->
 <dialog id="reportDialog" aria-labelledby="reportTitle">
   <form id="reportForm">
     <h2 id="reportTitle">Denunciar perfil</h2>
     <p class="muted small" id="reportWho"></p>
-    <label class="field">Motivo<select id="rReason"><option value="spam">Spam ou propaganda</option><option value="golpe">Golpe ou pedido de dinheiro</option><option value="ofensivo">Conteúdo ofensivo</option><option value="falso">Perfil falso</option><option value="menor">Menor de 13 anos</option><option value="dados">Dados pessoais expostos</option><option value="outro">Outro</option></select></label>
+    <label class="field">Motivo<select id="rReason"><option value="nao_existe" data-for="spot">Não existe mais ou lugar errado</option><option value="casa" data-for="spot">Endereço de casa ou lugar privado</option><option value="spam">Spam ou propaganda</option><option value="golpe">Golpe ou pedido de dinheiro</option><option value="ofensivo">Conteúdo ofensivo</option><option value="falso" data-for="partner">Perfil falso</option><option value="menor" data-for="partner">Menor de 13 anos</option><option value="dados">Dados pessoais expostos</option><option value="outro">Outro</option></select></label>
     <label class="field">Detalhes (opcional)<textarea id="rNote" maxlength="300"></textarea></label>
     <p id="rStatus" class="small" role="status"></p>
     <div class="row end"><button type="button" class="ghost" id="rCancel">Cancelar</button><button class="primary" id="rSend">Enviar denúncia</button></div>
+  </form>
+</dialog>
+
+<!-- Cadastrar um spot de treino (tabela spots no Supabase) -->
+<dialog id="spotDialog" aria-labelledby="spotDlgTitle">
+  <form id="spotForm">
+    <h2 id="spotDlgTitle">Cadastrar um spot</h2>
+    <p class="muted small">O spot fica público no mapa. Cadastre só lugares públicos ou abertos (praça, estúdio, treino aberto), nunca o endereço de uma casa.</p>
+    <div class="form-grid">
+      <label class="field">Nome do spot *<input id="sName" required minlength="2" maxlength="60" placeholder="Praça Roosevelt"></label>
+      <label class="field">Tipo<select id="sKind"><option value="praca">Praça / rua</option><option value="estudio">Estúdio / academia</option><option value="treino">Treino aberto</option><option value="outro">Outro</option></select></label>
+      <label class="field">Cidade *<input id="sCity" required minlength="2" maxlength="60"></label>
+      <label class="field">País *<input id="sCountry" required minlength="2" maxlength="60"></label>
+      <label class="field full">Local / referência<input id="sPlace" maxlength="120" placeholder="Embaixo da passarela, perto do metrô…"></label>
+      <label class="field">Dias e horários<input id="sSchedule" maxlength="120" placeholder="Sáb 15h–19h"></label>
+      <label class="field">Instagram do spot ou da crew<input id="sInsta" maxlength="31" placeholder="@crew"></label>
+    </div>
+    <label class="field">Observações<textarea id="sNotes" maxlength="280" placeholder="Piso, cobertura, se precisa pagar, quem puxa o treino…"></textarea></label>
+    <label class="check"><input type="checkbox" id="sFree" checked> <span>Entrada gratuita</span></label>
+    <div class="row between"><span class="muted small" id="sWhere"></span><button type="button" class="ghost sm" id="sGeo"><svg class="ic"><use href="#i-locate"/></svg>Usar minha localização</button></div>
+    <label class="check"><input type="checkbox" id="sOk" required> <span>Tenho 13 anos ou mais, li as <a href="privacidade.html" target="_blank">regras e a privacidade</a> e o lugar é público ou aberto a visitantes.</span></label>
+    <p id="sStatus" class="small" role="status"></p>
+    <div class="row end"><button type="button" class="ghost" id="sCancel">Cancelar</button><button class="primary" id="sSend">Cadastrar</button></div>
   </form>
 </dialog>
 
