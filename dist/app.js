@@ -8,14 +8,17 @@ applyLanguage();
    ========================================================= */
 const el = id => document.getElementById(id);
 const config = BV.config || {};
+/* Cria um elemento HTML com propriedades e filhos: make("li", {className: "x"}, filho1, filho2) */
 const make = (tag, props = {}, ...children) => { const n = Object.assign(document.createElement(tag), props); n.append(...children); return n; };
+/* Cria um ícone SVG a partir dos símbolos do index.html (ex.: icon("video") usa #i-video) */
 const icon = name => {
   const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), u = document.createElementNS(ns, 'use');
   s.setAttribute('class', 'ic'); s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', '#i-' + name); s.append(u); return s;
 };
+/* Espera alguns milissegundos (usado com await) */
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const tr = s => LANG === 'en' && EN[s] || s;   /* traduz rótulos vindos de dados.js */
+/* Rolagem suave, exceto para quem pediu menos animação no sistema */
 const smooth = () => (reduceMotion ? 'auto' : 'smooth');
 /* Compara respostas sem ligar para maiúsculas, acentos e pontuação */
 const normalize = text => String(text).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -23,17 +26,22 @@ const normalize = text => String(text).normalize('NFD').replace(/[̀-ͯ]/g, '').
 const sameAnswer = (value, answers) => answers.some(a => normalize(a) === normalize(value));
 const first3 = text => text.split(' ').slice(0, 3).join(' ') + '…';
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+/* Mensagem quando o navegador nega microfone ou câmera */
 const permissionMsg = () => L('Permissão de microfone ou câmera recusada. Libere no cadeado da barra de endereço.', 'Microphone or camera permission denied. Allow it from the lock icon in the address bar.');
 
+/* Mostra um aviso rápido no canto da tela */
 function toast(text, kind = '') {
   const t = make('div', {className: 'toast ' + kind, textContent: text});
   el('toasts').append(t); setTimeout(() => t.remove(), 3200);
 }
+/* Copia um texto para a área de transferência e avisa */
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); toast(L('Copiado!', 'Copied!')); return true; }
   catch { toast(L('Não deu para copiar. Selecione o texto e use Ctrl+C.', 'Could not copy. Select the text and press Ctrl+C.')); return false; }
 }
+/* Mostra o resultado de uma resposta (verde se acertou, vermelho se errou) */
 function setResult(id, good, text) { el(id).textContent = text; el(id).className = good ? 'ok' : 'bad'; }
+/* Limpa o resultado mostrado */
 function clearResult(id) { el(id).textContent = ''; el(id).className = ''; }
 
 /* =========================================================
@@ -43,6 +51,7 @@ let state;
 try { state = JSON.parse(localStorage.getItem('breakverso') || '{}') || {}; } catch { state = {}; }
 state.history ??= []; state.done ??= []; state.kit ??= {}; state.xp ??= 0; state.streak ??= 0;
 state.srs ??= {}; state.pron ??= {};
+/* Salva o estado no navegador (localStorage) */
 const save = () => { try { localStorage.setItem('breakverso', JSON.stringify(state)); } catch {} };
 
 /* =========================================================
@@ -51,7 +60,10 @@ const save = () => { try { localStorage.setItem('breakverso', JSON.stringify(sta
 const TARGET = state.target === 'es' ? 'es' : 'en';
 const ES = TARGET === 'es';
 const TP = ES ? 'es:' : '';                                   /* prefixo do progresso em espanhol */
-const tName = ES ? L('espanhol', 'Spanish') : L('inglês', 'English');
+/* Nome de um idioma no meio de uma frase (minúsculo em português e espanhol) */
+const langName = code => ({pt: {en: 'inglês', es: 'espanhol', pt: 'português'}, en: {en: 'English', es: 'Spanish', pt: 'Portuguese'},
+  es: {en: 'inglés', es: 'español', pt: 'portugués'}})[LANG][code];
+const tName = langName(TARGET);
 const CONTENT = {
   en: {scenes: BV.scenes, phrases: BV.phrases, exercises: BV.exercises, topics: BV.callTopics},
   es: {
@@ -60,14 +72,17 @@ const CONTENT = {
   }
 };
 const {scenes, phrases, exercises, topics: callTopics} = CONTENT[TARGET];
+/* Acha uma cena pela chave salva (chaves em espanhol começam com "es:") */
 const sceneOf = key => key.startsWith('es:') ? CONTENT.es.scenes[key.slice(3)] : CONTENT.en.scenes[key];
+/* Acha os exercícios de verbos pela chave salva */
 const exercisesOf = key => key.startsWith('es:') ? CONTENT.es.exercises[key.slice(3)] : CONTENT.en.exercises[key];
+/* Sotaque usado na voz e no reconhecimento de fala */
 const speechLang = () => ES ? (state.dialectEs === 'es' ? 'es-ES' : 'es-MX') : (state.dialect === 'uk' ? 'en-GB' : 'en-US');
 
 /* Textos que mudam com o idioma de estudo */
 function applyTarget() {
   document.querySelectorAll('main [lang="en"]').forEach(n => { n.lang = TARGET; });
-  if (LANG === 'en') el('heroLang').parentElement.innerHTML = 'Connect <em>Worldwide.</em>';
+  if (LANG !== 'pt') el('heroLang').parentElement.innerHTML = L('', 'Connect') + ' <em>' + L('', 'Worldwide.') + '</em>';
   else el('heroLang').textContent = ES ? 'Espanhol' : 'Inglês';
   const ph = L('em ', 'in ') + tName;
   el('reply').placeholder = L('Escreva sua resposta ', 'Type your answer ') + ph + '…';
@@ -75,12 +90,12 @@ function applyTarget() {
   el('srsReply').placeholder = L('Responda ', 'Answer ') + ph;
   el('glossNote').hidden = !ES;
   if (ES) document.querySelectorAll('[data-target-text]').forEach(n => {
-    for (const t of n.childNodes) if (t.nodeType === 3) t.nodeValue = t.nodeValue.replace(/inglês/g, 'espanhol').replace(/English/g, 'Spanish');
+    for (const t of n.childNodes) if (t.nodeType === 3) t.nodeValue = t.nodeValue.replace(/inglês/g, 'espanhol').replace(/English/g, 'Spanish').replace(/inglés/g, 'español');
   });
   document.querySelectorAll('input[name=target]').forEach(r => { r.checked = r.value === TARGET; });
-  document.title = LANG === 'en' ? 'BreakVerso | Breaking culture, across languages'
-    : 'BreakVerso | ' + (ES ? 'Espanhol' : 'Inglês') + ' na Prática para b-boys e b-girls';
+  document.title = L('BreakVerso | ' + (ES ? 'Espanhol' : 'Inglês') + ' na Prática para b-boys e b-girls', 'BreakVerso | Breaking culture, across languages');
 }
+/* Troca o idioma de estudo e recarrega a página */
 function setTarget(value) {
   if (value === TARGET) return;
   state.target = value; save(); location.reload();
@@ -91,17 +106,21 @@ document.querySelectorAll('input[name=target]').forEach(r => { r.onchange = () =
    4. XP, sequência de dias e histórico
    ========================================================= */
 const dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+/* Dias seguidos praticando (zera se pulou um dia) */
 function currentStreak() {
   const y = new Date(); y.setDate(y.getDate() - 1);
   return [dayKey(), dayKey(y)].includes(state.lastDay) ? state.streak : 0;
 }
+/* Atualiza XP e dias seguidos no topo */
 function renderScore() { el('xp').textContent = state.xp; el('streak').textContent = currentStreak(); }
+/* Soma XP, atualiza a sequência de dias e anima os contadores */
 function addXP(points) {
   const today = dayKey();
   if (state.lastDay !== today) { state.streak = currentStreak() > 0 ? state.streak + 1 : 1; state.lastDay = today; }
   state.xp += points; save(); renderScore();
   if (!reduceMotion) for (const id of ['xpChip', 'streakChip']) { const c = el(id); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
 }
+/* Guarda uma atividade no histórico e dá XP */
 function record(label, good, points) {
   state.history.unshift({label, good, day: new Date().toLocaleDateString('pt-BR')});
   state.history = state.history.slice(0, 100); save();
@@ -120,6 +139,7 @@ function speak(text) {
   u.voice = voices.find(v => v.lang.replace('_', '-') === u.lang) || voices.find(v => v.lang.startsWith(TARGET)) || null;
   speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
+/* Botão de alto-falante que lê um texto em voz alta */
 const listenButton = text => {
   const b = make('button', {type: 'button', className: 'ghost sm', title: L('Ouvir', 'Listen')}, icon('volume'));
   b.setAttribute('aria-label', L('Ouvir: ', 'Listen: ') + text); b.onclick = () => speak(text); return b;
@@ -142,6 +162,7 @@ function listen({onStart, onEnd, onResult}) {
    ========================================================= */
 const tabs = ['chat', 'srs', 'pron', 'glossary', 'verbs', 'media', 'progress'];
 const onShow = {};
+/* Abre uma aba da Sala de treino e roda o que ela precisa (mapa onShow) */
 function show(tab, focus = true) {
   if (!tabs.includes(tab)) tab = 'chat';
   for (const id of tabs) {
@@ -174,6 +195,7 @@ if ('IntersectionObserver' in window) {
    ========================================================= */
 for (const id of ['level', 'goal', 'dialect', 'dialectEs']) if (state[id]) el(id).value = state[id];
 el('target').value = TARGET;
+/* No perfil, mostra a variedade certa (inglês EUA/Reino Unido ou espanhol América Latina/Espanha) */
 function profileDialects() { const es = el('target').value === 'es'; el('dialectBox').hidden = es; el('dialectEsBox').hidden = !es; }
 el('target').onchange = profileDialects; profileDialects();
 const QUICK_TEST = ES
@@ -192,6 +214,7 @@ el('profileForm').onsubmit = e => {
   renderVariant(); aiSession?.destroy?.(); aiSession = null; updateAI();
   toast(L('Perfil salvo. Bora treinar!', "Profile saved. Let's train!"));
 };
+/* Mostra a dica de vocabulário da variedade escolhida */
 function renderVariant() {
   const notes = ES ? {
     latam: L('América Latina: ustedes · carro · computadora · celular. Os dois são aceitos.', 'Latin America: ustedes · carro · computadora · celular. Both are accepted.'),
@@ -210,8 +233,11 @@ renderVariant();
    ========================================================= */
 const aiOptions = {expectedInputs: [{type: 'text', languages: [TARGET]}], expectedOutputs: [{type: 'text', languages: [TARGET]}]};
 let aiSession = null, aiPending;
+/* Pergunta ao Chrome se a IA local está disponível */
 const aiAvailability = async (options = aiOptions) => { try { return await globalThis.LanguageModel?.availability(options) ?? 'unavailable'; } catch { return 'unavailable'; } };
+/* Mostra o estado da IA local */
 const aiStatus = v => { el('aiStatus').textContent = v; };
+/* Atualiza o botão e o texto da IA local conforme a disponibilidade */
 async function updateAI() {
   const status = await aiAvailability();
   el('enableAI').hidden = !!aiSession || !['available', 'downloadable', 'downloading'].includes(status);
@@ -220,6 +246,7 @@ async function updateAI() {
     : status === 'downloadable' ? L('Seu Chrome pode baixar uma IA local gratuita para comentar suas respostas.', 'Your Chrome can download a free local AI to comment on your answers.')
     : status === 'downloading' ? L('A IA local está sendo baixada.', 'The local AI is downloading.') : '');
 }
+/* Prepara (e baixa, se preciso) a sessão da IA local */
 async function getAI() {
   if (aiSession) return aiSession;
   if (!globalThis.LanguageModel) throw Object.assign(new Error('unsupported'), {name: 'NotSupportedError'});
@@ -231,6 +258,7 @@ async function getAI() {
   });
   try { aiSession = await aiPending; return aiSession; } finally { aiPending = null; }
 }
+/* Pede um comentário à IA local; sem IA, devolve null */
 const askAI = input => aiSession ? aiSession.prompt(input) : Promise.resolve(null);
 el('enableAI').onclick = async () => {
   el('enableAI').disabled = true; aiStatus(L('Preparando a tutora local…', 'Preparing the local tutor…'));
@@ -249,23 +277,30 @@ updateAI();
    9. Conversar (cenas)
    ========================================================= */
 const doneKey = name => TP + name;
+/* Parte que falta na frase da cena (o que vai no lugar de ___) */
 const blankOf = turn => { const [pre, suf] = turn.fill.split('___'); return turn.full.slice(pre.length, turn.full.length - suf.length); };
 const WHO = {tutor: L('Tutora', 'Tutor'), scene: L('Na cena', 'In the scene'), me: L('Você', 'You')};
 const AVATAR = {tutor: 'BV', scene: TARGET.toUpperCase(), me: L('EU', 'ME')};
 let step = 0, busy = false;
+/* Partes da cena escolhida */
 const turns = () => scenes[el('scene').value].turns;
+/* A cena chegou ao fim? */
 const sceneOver = () => step >= turns().length * 2;
+/* Parte atual da cena */
 const currentTurn = () => turns()[Math.floor(step / 2)];
 
+/* Preenche a lista de cenas, marcando as já completas */
 function fillSceneOptions() {
   el('scene').replaceChildren(...Object.keys(scenes).map(n => new Option((state.done.includes(doneKey(n)) ? '✓ ' : '') + n, n)));
 }
+/* Coloca uma mensagem na conversa (tutora, cena ou você) */
 function message(who, text, kind = '') {
   const bubble = make('div', {className: 'bubble'}, make('span', {className: 'who', textContent: WHO[who]}), document.createTextNode(text));
   if (who === 'scene') bubble.lang = TARGET;
   el('messages').append(make('div', {className: 'msg ' + who + ' ' + kind}, make('span', {className: 'av', textContent: AVATAR[who]}), bubble));
   el('messages').scrollTop = el('messages').scrollHeight;
 }
+/* Mensagem da tutora ou da cena, com a voz se estiver ligada */
 async function say(text, kind = '', who = 'tutor') {
   if (!reduceMotion) {
     const dots = make('div', {className: 'msg typing'}, make('span', {className: 'av', textContent: AVATAR[who]}), make('div', {className: 'bubble'}, make('i'), make('i'), make('i')));
@@ -274,17 +309,21 @@ async function say(text, kind = '', who = 'tutor') {
   }
   message(who, text, kind);
 }
+/* Atualiza a barra de progresso da cena */
 function updateBar() {
   const pct = Math.round(Math.min(100, step / (turns().length * 2) * 100));
   el('sceneBar').style.width = pct + '%'; el('sceneMeter').setAttribute('aria-valuenow', pct);
 }
+/* Pede para completar a frase da parte atual */
 const askFill = () => say(L('Complete a frase: ', 'Complete the sentence: ') + currentTurn().fill);
+/* Começa (ou recomeça) a cena escolhida */
 async function startScene() {
   state.scene = el('scene').value; save(); step = 0; el('messages').replaceChildren(); updateBar();
   el('sceneTip').textContent = scenes[state.scene].tip;
   message('tutor', L('Cena: ', 'Scene: ') + state.scene + '. ' + turns().length + L(' partes. Em cada uma, complete a frase e depois responda à pergunta como se estivesse lá.', ' parts. In each one, complete the sentence and then answer the question as if you were there.'));
   await askFill();
 }
+/* Fecha a cena, dá XP e sugere a próxima */
 async function finishScene() {
   updateBar();
   const key = doneKey(state.scene), firstTime = !state.done.includes(key), pts = firstTime ? 50 : 20;
@@ -348,13 +387,16 @@ startScene();
    10. Glossário e quiz
    ========================================================= */
 const allTerms = Object.entries(BV.glossary).flatMap(([cat, list]) => list.map(([term, pt, ex]) => ({cat, term, pt, ex: ES ? BV.es.glossaryEx[term] || ex : ex})));
+/* Respostas aceitas para um termo do glossário (ex.: "toprock / uprock") */
 const termAnswers = t => t.term.split(' / ').concat(t.term);
 el('statTerms').textContent = allTerms.length;
 el('glossCat').replaceChildren(new Option(L('Todas', 'All'), ''), ...Object.keys(BV.glossary).map(c => new Option(c)));
+/* Termos do glossário que passam pela categoria e pela busca */
 function glossFiltered() {
   const cat = el('glossCat').value, q = normalize(el('glossSearch').value);
   return allTerms.filter(t => (!cat || t.cat === cat) && (!q || normalize(t.term + ' ' + t.pt).includes(q)));
 }
+/* Desenha a lista do glossário */
 function renderGloss() {
   const list = glossFiltered();
   el('glossList').replaceChildren(...(list.length ? list.map(t => make('li', {},
@@ -363,6 +405,7 @@ function renderGloss() {
     listenButton(t.ex))) : [make('li', {textContent: L('Nenhum termo encontrado.', 'No terms found.')})]));
 }
 let quizTerm, glossTimer;
+/* Sorteia a próxima pergunta do quiz do glossário */
 function nextQuiz() {
   const pool = glossFiltered().length ? glossFiltered() : allTerms;
   let pick; do { pick = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && pick === quizTerm);
@@ -384,7 +427,9 @@ renderGloss(); nextQuiz();
    11. Verbos
    ========================================================= */
 let verbIndex = 0;
+/* Exercício de verbo atual */
 const currentVerb = () => exercises[el('tense').value][verbIndex];
+/* Mostra o exercício de verbo atual */
 function renderVerb() { el('verbQuestion').textContent = currentVerb()[0]; el('verbReply').value = ''; clearResult('verbResult'); }
 el('tense').onchange = () => { verbIndex = 0; renderVerb(); };
 el('nextVerb').onclick = () => { verbIndex = (verbIndex + 1) % exercises[el('tense').value].length; renderVerb(); el('verbReply').focus(); };
@@ -403,6 +448,7 @@ const NUMBERS = ES
   ? ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciseis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte']
   : ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 const CONTRACTIONS = {"i'm": 'i am', "you're": 'you are', "we're": 'we are', "they're": 'they are', "it's": 'it is', "that's": 'that is', "what's": 'what is', "let's": 'let us', "don't": 'do not', "doesn't": 'does not', "didn't": 'did not', "isn't": 'is not', "aren't": 'are not', "can't": 'cannot', "won't": 'will not', "i've": 'i have', "we've": 'we have', "you've": 'you have', "i'll": 'i will', "we'll": 'we will', "you'll": 'you will', "i'd": 'i would', "we'd": 'we would', "you'd": 'you would', "there's": 'there is', "here's": 'here is', lets: 'let us', im: 'i am', dont: 'do not', cant: 'cannot', didnt: 'did not', doesnt: 'does not', isnt: 'is not', ive: 'i have', youre: 'you are', whats: 'what is', thats: 'that is'};
+/* Separa a frase em palavras comparáveis (sem acento, pontuação ou maiúsculas; números por extenso) */
 function pronWords(text) {
   return normalize(String(text).replace(/p\.m\./gi, 'pm').replace(/a\.m\./gi, 'am')).replace(/[@-]/g, ' ').replace(/[^a-z0-9'\s]/g, ' ')
     .split(/\s+/).filter(Boolean).flatMap(w => {
@@ -430,13 +476,17 @@ const pronPools = {
   glossary: () => allTerms.map(t => t.ex)
 };
 let pronTarget = '', pronRec = null;
+/* Mostra a melhor nota já tirada nesta frase */
 function showBest() { const b = state.pron[TP + pronTarget]; el('pronBest').hidden = b == null; el('pronBest').textContent = b == null ? '' : L('Sua melhor nota: ', 'Your best: ') + b + '%'; }
+/* Troca a frase de pronúncia */
 function setPron(text) { pronTarget = text; el('pronTarget').textContent = text; el('pronResult').replaceChildren(); showBest(); }
+/* Sorteia a próxima frase de pronúncia */
 function nextPron() {
   const pool = pronPools[el('pronSource').value]();
   let t; do { t = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && t === pronTarget);
   setPron(t);
 }
+/* Mostra palavra por palavra o que saiu claro e a nota */
 function showPron({display, okWord, score}, heard) {
   const msg = score >= 90 ? L('Perfeito! Saiu muito claro.', 'Perfect! Very clear.')
     : score >= 70 ? L('Muito bom! Repita as palavras em vermelho.', 'Great! Practice the words in red.')
@@ -450,6 +500,7 @@ function showPron({display, okWord, score}, heard) {
   record(L('Pronúncia: ', 'Pronunciation: ') + pronTarget, score >= 70, score >= 90 ? 15 : score >= 70 ? 10 : 3);
   showBest();
 }
+/* Desliga o microfone da pronúncia */
 function micOff() { pronRec = null; el('pronMic').classList.remove('on'); el('pronMic').setAttribute('aria-pressed', 'false'); el('pronMicLabel').textContent = L('Falar agora', 'Speak now'); }
 el('pronMic').onclick = () => {
   if (pronRec) { pronRec.stop(); return; }
@@ -473,7 +524,9 @@ nextPron();
    Errou: caixa 1, aparece hoje. Acertou: sobe de caixa e volta em 1, 3, 7, 16 e 35 dias.
    ========================================================= */
 const SRS_DAYS = [0, 1, 3, 7, 16, 35], DAY = 86400000;
+/* Início do dia de hoje (para a revisão) */
 const startOfDay = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+/* Registra acerto ou erro na revisão espaçada e marca a próxima data */
 function srsMark(key, good) {
   const it = state.srs[key];
   if (!it) { if (good) return; state.srs[key] = {box: 1, due: startOfDay()}; }
@@ -499,10 +552,13 @@ function srsItem(key) {
   }
   return null;
 }
+/* Itens da revisão que vencem hoje */
 const srsDue = () => Object.entries(state.srs).filter(([k, v]) => v.due <= Date.now() && srsItem(k))
   .sort((x, y) => x[1].box - y[1].box || x[1].due - y[1].due).map(([k]) => k);
 let srsCur = null, srsAnswered = false;
+/* Número da aba Revisão */
 function srsBadge() { const n = srsDue().length; el('srsCount').textContent = n; el('srsCount').hidden = !n; }
+/* Desenha a aba Revisão com o próximo cartão */
 function srsRender() {
   const due = srsDue(), mine = Object.keys(state.srs).filter(k => srsItem(k));
   const mastered = mine.filter(k => state.srs[k].box >= 5).length;
@@ -560,6 +616,7 @@ el('clearProgress').onclick = () => {
    15. Fotos e vídeos
    ========================================================= */
 let mediaURL = null, selected = null;
+/* Tira a foto ou vídeo escolhido */
 function clearMedia() { if (mediaURL) URL.revokeObjectURL(mediaURL); mediaURL = selected = null; el('mediaPreview').replaceChildren(); el('mediaOutput').textContent = ''; }
 el('removeMedia').onclick = () => { clearMedia(); el('file').value = ''; el('mediaContext').value = ''; el('mediaStatus').textContent = L('Arquivo removido.', 'File removed.'); };
 el('file').onchange = () => {
@@ -569,6 +626,7 @@ el('file').onchange = () => {
   el('mediaPreview').append(make(f.type.startsWith('image/') ? 'img' : 'video', {src: mediaURL, alt: L('Imagem para a atividade', 'Image for the activity'), controls: true}));
   el('mediaStatus').textContent = L('Arquivo pronto. Descreva a cena abaixo e clique em Criar exercício.', 'File ready. Describe the scene below and click Create exercise.');
 };
+/* Monta o exercício de foto ou vídeo sem IA (vocabulário + frases para escrever) */
 function localMediaLesson(context) {
   const text = normalize(context), ptKey = t => t.pt.split(/[,(]/)[0].trim();
   const found = allTerms.filter(t => t.term.split(' / ').some(v => text.includes(normalize(v))) || (ptKey(t).length > 3 && text.includes(normalize(ptKey(t)))));
@@ -633,7 +691,9 @@ const KIT = {
     })
   }
 }[TARGET];
+/* Limpa o Instagram digitado: aceita @usuario, usuario ou o link do perfil */
 const handleOf = v => String(v || '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/[/?#].*$/, '');
+/* Monta a apresentação e a DM do Kit com os dados do formulário */
 function buildKit() {
   const raw = Object.fromEntries(kitFields.map(id => [id, el(id).value.trim()]));
   state.kit = raw; save();
@@ -657,7 +717,7 @@ document.querySelectorAll('[data-copy]').forEach(b => { b.onclick = () => copyTe
 function fillPhrases(catId, listId, groups) {
   const render = () => el(listId).replaceChildren(...groups[el(catId).value].map(([text, pt]) => make('li', {},
     make('div', {}, make('em', {textContent: text, lang: TARGET}), make('small', {textContent: L('', 'Portuguese: ') + pt})), listenButton(text))));
-  el(catId).replaceChildren(...Object.keys(groups).map(c => new Option(tr(c), c)));
+  el(catId).replaceChildren(...Object.keys(groups).map(c => new Option(T(c), c)));
   el(catId).onchange = render; render();
 }
 fillPhrases('phraseCat', 'phraseList', phrases);
@@ -666,6 +726,7 @@ fillPhrases('phraseCat', 'phraseList', phrases);
    17. Agenda de eventos internacionais e mensagem para o organizador
    ========================================================= */
 const evDate = d => new Date(d + 'T12:00:00');
+/* Período do evento escrito no idioma (ex.: 18–25 de jul. de 2027) */
 const evRange = (e, locale, opts) => new Intl.DateTimeFormat(locale, opts).formatRange(evDate(e.start), evDate(e.end));
 const evToday = dayKey();
 const events = BV.events.filter(e => e.end >= evToday).sort((a, b) => a.start.localeCompare(b.start));
@@ -689,26 +750,29 @@ const EV_MSG = {
     insta: i => '\nInstagram: ' + i, locale: 'es'
   }
 }[TARGET];
+/* Card de um evento na Agenda */
 function eventCard(e, i) {
-  const d = evDate(e.start), loc = LANG === 'en' ? 'en-GB' : 'pt-BR';
+  const d = evDate(e.start), loc = LOCALE;
   const write = make('button', {className: 'primary sm', type: 'button'}, icon('send'), document.createTextNode(L('Escrever ao organizador', 'Message the organizer')));
   write.onclick = () => { el('evPick').value = i; buildEventMsg(); el('evForm').scrollIntoView({behavior: smooth(), block: 'center'}); };
   return make('li', {className: String(i) === el('evPick').value ? 'picked' : ''},
     make('div', {className: 'date', ariaHidden: 'true'}, make('b', {textContent: d.getDate()}), make('span', {textContent: d.toLocaleDateString(loc, {month: 'short'}).replace('.', '')})),
     make('div', {},
       make('h3', {textContent: e.name}),
-      make('div', {className: 'meta', textContent: evRange(e, loc, {day: 'numeric', month: 'short', year: 'numeric'}) + ' · ' + tr(e.city) + ', ' + tr(e.country)}),
-      make('div', {className: 'tags'}, ...[tr(e.kind), tr(e.region), L('Organização fala ', 'Organizers speak ') + {en: L('inglês', 'English'), es: L('espanhol', 'Spanish'), pt: L('português', 'Portuguese')}[e.talk]].map(t => make('span', {textContent: t}))),
+      make('div', {className: 'meta', textContent: evRange(e, loc, {day: 'numeric', month: 'short', year: 'numeric'}) + ' · ' + T(e.city) + ', ' + T(e.country)}),
+      make('div', {className: 'tags'}, ...[T(e.kind), T(e.region), L('Organização fala ', 'Organizers speak ') + langName(e.talk)].map(t => make('span', {textContent: t}))),
       make('div', {className: 'row'}, write, make('a', {className: 'btn ghost sm', href: e.url, target: '_blank', rel: 'noopener noreferrer', textContent: L('Site', 'Website')}))));
 }
+/* Desenha a lista da Agenda com busca e filtro de região */
 function renderEvents() {
   const q = normalize(el('evSearch').value), region = el('evRegion').value;
   const list = events.map((e, i) => [e, i]).filter(([e]) => (!region || e.region === region)
-    && (!q || normalize([e.name, e.city, e.country, tr(e.city), tr(e.country), e.kind].join(' ')).includes(q)));
-  const checked = new Date(BV.eventsChecked + 'T12:00:00').toLocaleDateString(LANG === 'en' ? 'en-GB' : 'pt-BR', {month: 'long', year: 'numeric'});
+    && (!q || normalize([e.name, e.city, e.country, T(e.city), T(e.country), e.kind].join(' ')).includes(q)));
+  const checked = new Date(BV.eventsChecked + 'T12:00:00').toLocaleDateString(LOCALE, {month: 'long', year: 'numeric'});
   el('evStatus').textContent = list.length + L(' evento(s). Datas conferidas em ', ' event(s). Dates checked in ') + checked + L('. Confirme no site do evento antes de comprar passagem.', '. Confirm on the event website before booking a flight.');
   el('evList').replaceChildren(...list.map(([e, i]) => eventCard(e, i)));
 }
+/* Monta a mensagem para o organizador do evento escolhido */
 function buildEventMsg() {
   const e = events[el('evPick').value]; if (!e) return;
   const k = state.kit, h = handleOf(k.inInsta);
@@ -722,7 +786,7 @@ function buildEventMsg() {
   el('evTalk').textContent = note; el('evTalk').hidden = !note;
   renderEvents();
 }
-el('evPick').replaceChildren(...events.map((e, i) => new Option(e.name + ' · ' + evRange(e, LANG === 'en' ? 'en-GB' : 'pt-BR', {day: 'numeric', month: 'short'}), i)));
+el('evPick').replaceChildren(...events.map((e, i) => new Option(e.name + ' · ' + evRange(e, LOCALE, {day: 'numeric', month: 'short'}), i)));
 el('evMore').replaceChildren(document.createTextNode(L('Mais eventos, inclusive na América Latina: ', 'More events, including in Latin America: ')),
   make('a', {href: BV.eventsMore, target: '_blank', rel: 'noopener noreferrer', textContent: 'and8.dance'}));
 let evTimer;
@@ -738,13 +802,19 @@ buildEventMsg();
    18. Sala ao vivo (PeerJS para apresentar os aparelhos, WebRTC para a chamada)
    ========================================================= */
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', PREFIX = 'breakverso-v3-';
+/* Gera um código de sala de 6 caracteres sem letras parecidas (0/O, 1/I) */
 const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), n => ALPHA[n % ALPHA.length]).join('');
+/* Escreve o código como ABC-123 */
 const pretty = c => c.slice(0, 3) + '-' + c.slice(3);
+/* Tira traços e espaços do código digitado */
 const cleanCode = c => String(c).toUpperCase().replace(/[^A-Z0-9]/g, '');
 const iceServers = config.iceServers || [{urls: 'stun:stun.l.google.com:19302'}];
 let peer = null, stream = null, media = null, dataConn = null, rawPC = null, timer = null, roomCode = '', roomBusy = false;
+/* Mostra o estado da sala */
 const callStatus = v => { el('callStatus').textContent = v; };
+/* Mostra um erro da sala em palavras simples */
 const callError = e => callStatus(e?.name === 'NotAllowedError' ? permissionMsg() : peerErrors[e?.type] || e?.message || String(e));
+/* A pessoa escolheu chamada com vídeo? */
 const wantVideo = () => document.querySelector('input[name=callType]:checked').value === 'video';
 const serviceDown = L('O serviço de salas não respondeu. Tente de novo em instantes ou use o Modo manual abaixo.', 'The room service did not respond. Try again in a moment or use Manual mode below.');
 const peerErrors = {
@@ -755,6 +825,7 @@ const peerErrors = {
   'browser-incompatible': L('Este navegador não suporta chamadas. Use Chrome, Edge, Firefox ou Safari atualizados.', 'This browser does not support calls. Use an up-to-date Chrome, Edge, Firefox or Safari.'),
   'ssl-unavailable': L('O serviço de salas exige HTTPS.', 'The room service requires HTTPS.')
 };
+/* Mostra o selo do estado da chamada (Ao vivo, Aguardando...) */
 function setLive(text, live = false) {
   el('callState').textContent = text; el('callPill').classList.toggle('live', live);
   clearInterval(timer); el('callTimer').textContent = '';
@@ -763,11 +834,14 @@ function setLive(text, live = false) {
     timer = setInterval(() => { const s = Math.floor((Date.now() - start) / 1000); el('callTimer').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }, 1000);
   }
 }
+/* Mostra ou esconde a tela da chamada */
 function showStage(on, keepSetup = false) {
   el('stage').hidden = !on; el('callSetup').hidden = on && !keepSetup;
   if (on) el('stage').scrollIntoView({behavior: smooth(), block: 'start'});
 }
+/* Texto sobre o vídeo enquanto espera a outra pessoa */
 function setWaiting(text) { el('waiting').hidden = !text; el('waiting').textContent = text || ''; }
+/* Pede microfone (e câmera) ao navegador; sem câmera, segue só com áudio */
 async function getMedia(video) {
   if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) throw new Error(L('Este navegador não faz chamadas. Use Chrome, Edge, Firefox ou Safari atualizados, por HTTPS.', "This browser can't make calls. Use an up-to-date Chrome, Edge, Firefox or Safari over HTTPS."));
   try { stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}, video: video ? {width: {ideal: 1280}, height: {ideal: 720}} : false}); }
@@ -779,11 +853,13 @@ async function getMedia(video) {
   el('local').srcObject = stream; el('camera').hidden = !stream.getVideoTracks().length;
   el('mic').setAttribute('aria-pressed', 'true'); el('camera').setAttribute('aria-pressed', 'true');
 }
+/* Coloca o áudio e vídeo da outra pessoa na tela (uma vez só) */
 function attachRemote(remote) {
   if (el('remote').srcObject === remote) return; /* chega um evento por faixa (áudio e vídeo) */
   el('remote').srcObject = remote; setWaiting(''); setLive(L('Ao vivo', 'Live'), true);
   toast(L('Conectado! Bom treino.', 'Connected! Have a great session.')); addXP(30);
 }
+/* Acompanha a conexão direta e avisa quando cair ou reconectar */
 function watchPC(pc) {
   pc?.addEventListener('connectionstatechange', () => {
     const s = pc.connectionState;
@@ -792,15 +868,18 @@ function watchPC(pc) {
     if (s === 'connected') setLive(L('Ao vivo', 'Live'), true);
   });
 }
+/* Coloca uma mensagem no chat da chamada */
 function chatLine(who, text) {
   el('callChat').append(make('div', {className: 'chatline'}, make('b', {textContent: who + ': '}), document.createTextNode(text)));
   el('callChat').scrollTop = el('callChat').scrollHeight;
 }
+/* Liga o canal de texto (chat) da chamada */
 function bindData(conn) {
   dataConn = conn;
   conn.on('data', d => { if (typeof d === 'string') chatLine(L('Parceiro', 'Partner'), d.slice(0, 500)); });
   conn.on('close', () => { if (dataConn === conn) dataConn = null; });
 }
+/* Liga o áudio e vídeo da chamada */
 function bindMedia(call) {
   media?.close?.(); media = call;
   call.on('stream', attachRemote);
@@ -813,6 +892,7 @@ function bindMedia(call) {
   });
   watchPC(call.peerConnection);
 }
+/* Conecta ao serviço PeerJS com um id (o código da sala) */
 function openPeer(id) {
   if (!window.Peer) return Promise.reject(new Error(L('O componente de chamadas não carregou. Atualize a página.', 'The call component did not load. Refresh the page.')));
   return new Promise((resolve, reject) => {
@@ -823,10 +903,12 @@ function openPeer(id) {
     setTimeout(() => { if (!p.open && !p.destroyed) fail(Object.assign(new Error('timeout'), {type: 'server-error'})); }, 12000);
   });
 }
+/* Liga os eventos do PeerJS (chamada recebida, erros) */
 function wirePeer(p) {
   p.on('error', e => { callError(e); if (e.type === 'peer-unavailable') leaveCall(false); });
   p.on('disconnected', () => setTimeout(() => { if (!p.destroyed && p.disconnected) p.reconnect(); }, 1500));
 }
+/* Texto e link do convite da sala */
 function roomInvite() {
   const base = config.siteUrl ? config.siteUrl.replace(/#.*$/, '') : location.protocol === 'https:' ? location.origin + location.pathname : '';
   const code = pretty(roomCode), link = base ? base + '#sala=' + code : '';
@@ -834,6 +916,7 @@ function roomInvite() {
     ? L('Bora treinar idiomas no BreakVerso? Entre na minha sala: ', 'Let’s talk on BreakVerso! Join my room: ') + link + L(' (código ', ' (code ') + code + ')'
     : L('Bora treinar idiomas no BreakVerso? Abra o BreakVerso, vá em Sala ao vivo e entre com o código ', 'Let’s talk on BreakVerso! Open BreakVerso, go to Live room and join with the code ') + code};
 }
+/* Mostra o código da sala criada e os botões de convite */
 function showRoom() {
   const inv = roomInvite();
   el('roomBox').hidden = false; el('roomCode').textContent = pretty(roomCode);
@@ -845,6 +928,7 @@ function showRoom() {
 }
 el('copyRoom').onclick = () => { const inv = roomInvite(); copyText(inv.link || inv.text); };
 el('shareRoom').onclick = async () => { const inv = roomInvite(); try { await navigator.share({title: 'BreakVerso', text: inv.text, ...(inv.link ? {url: inv.link} : {})}); } catch {} };
+/* Roda uma ação da sala tratando erros num lugar só */
 async function roomAction(fn) {
   if (roomBusy) return; roomBusy = true;
   try { await fn(); } catch (e) { leaveCall(false); callError(e); } finally { roomBusy = false; }
@@ -882,6 +966,7 @@ el('joinForm').onsubmit = e => {
     callStatus('');
   });
 };
+/* Encerra a chamada e libera microfone e câmera */
 function leaveCall(announce = true) {
   media?.close?.(); dataConn?.close?.(); peer?.destroy?.(); rawPC?.close();
   stream?.getTracks().forEach(t => t.stop());
@@ -906,11 +991,13 @@ el('callChatForm').onsubmit = e => {
   dataConn.send(text); chatLine(L('Você', 'You'), text); el('callMsg').value = '';
 };
 let topic = 0;
+/* Mostra o assunto de conversa sorteado */
 const renderTopic = () => { el('callPrompt').textContent = callTopics[topic]; };
 el('callTopic').onclick = () => { topic = (topic + 1) % callTopics.length; renderTopic(); };
 el('callListen').onclick = () => speak(callTopics[topic]);
 renderTopic();
 el('joinCode').addEventListener('input', e => { const c = cleanCode(e.target.value).slice(0, 6); e.target.value = c.length > 3 ? pretty(c) : c; });
+/* Abre a sala direto quando o link tem #sala=CODIGO */
 function readHash() {
   const m = location.hash.match(/sala=([A-Za-z0-9-]{6,8})/); if (!m) return;
   el('joinCode').value = pretty(cleanCode(m[1])); el('sala').scrollIntoView();
@@ -928,6 +1015,7 @@ function decode(type) {
     : L('Este código não é uma resposta. Para aceitar um convite, clique em Aceitar convite.', 'This code is not an answer. To accept an invite, click Accept invite.'));
   return d;
 }
+/* Modo manual: espera o navegador juntar os caminhos de rede */
 function gather(pc) {
   if (pc.iceGatheringState === 'complete') return Promise.resolve();
   return new Promise(resolve => {
@@ -936,6 +1024,7 @@ function gather(pc) {
     const t = setTimeout(done, 6000); pc.addEventListener('icegatheringstatechange', check);
   });
 }
+/* Modo manual: cria a conexão direta sem o serviço de salas */
 async function manualPC(video) {
   leaveCall(false); await getMedia(video);
   rawPC = new RTCPeerConnection({iceServers});
@@ -943,9 +1032,11 @@ async function manualPC(video) {
   rawPC.ontrack = e => attachRemote(e.streams[0]);
   watchPC(rawPC); showStage(true, true); el('manualMode').open = true; setLive(L('Aguardando', 'Waiting'));
 }
+/* Modo manual: gera o código de convite ou resposta para copiar */
 async function shareDescription(pc, msg) {
   await gather(pc); el('outgoing').value = btoa(JSON.stringify(pc.localDescription)); callStatus(msg);
 }
+/* Modo manual: roda uma ação mostrando erros na tela */
 const manual = fn => async () => { try { await fn(); } catch (e) { callError(e); } };
 el('callStart').onclick = manual(async () => {
   await manualPC(wantVideo());
@@ -977,18 +1068,27 @@ let partners = [], editing = null; /* editing = {id, token} quando o formulário
 async function sb(path, options = {}) {
   const headers = {apikey: SB.key, 'Content-Type': 'application/json', ...(SB.key.startsWith('eyJ') ? {Authorization: 'Bearer ' + SB.key} : {}), ...options.headers};
   const r = await fetch(SB.url + path, {...options, headers});
-  if (!r.ok) throw new Error('HTTP ' + r.status);
+  if (!r.ok) {                                             /* erro com a mensagem do banco, p.ex. perfil_duplicado */
+    const body = await r.json().catch(() => ({}));
+    throw Object.assign(new Error('HTTP ' + r.status), {status: r.status, detail: String(body.message || '')});
+  }
   return r.status === 204 ? null : r.json().catch(() => null);
 }
+/* Chama uma função do banco (update_partner ou delete_partner) */
 const rpc = (fn, args) => sb('/rest/v1/rpc/' + fn, {method: 'POST', body: JSON.stringify(args)});
+/* Gera o segredo do código de edição (48 caracteres) */
 const newToken = () => Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
+/* Código de edição que a pessoa guarda: id.segredo */
 const editCodeOf = p => p.id + '.' + p.token;
+/* Lê um código de edição colado; devolve null se for inválido */
 function parseEditCode(code) { const m = String(code).trim().match(/^([0-9a-f-]{36})\.([0-9a-f]{32,64})$/i); return m ? {id: m[1], token: m[2]} : null; }
+/* Busca os perfis do mural (só colunas públicas) */
 async function loadPartners() {
   el('muralStatus').textContent = L('Carregando…', 'Loading…');
   try { partners = await sb('/rest/v1/partners?select=' + PUBLIC_COLS + '&order=created_at.desc&limit=200') || []; renderPartners(); }
   catch { el('muralStatus').textContent = L('Não deu para carregar o mural agora. Confira a internet.', 'Could not load the board right now. Check your internet.'); }
 }
+/* Desenha o mural com busca e filtro de idioma */
 function renderPartners() {
   const q = normalize(el('muralSearch').value), lang = el('muralLang').value;
   const list = partners.filter(p => (!q || normalize([p.name, p.city, p.country, p.crew, p.speaks, p.wants, p.bio].join(' ')).includes(q))
@@ -997,18 +1097,34 @@ function renderPartners() {
   el('muralList').replaceChildren(...list.map(partnerCard));
   el('muralEdit').hidden = !state.myPost;
 }
+/* Card de um perfil do mural */
 function partnerCard(p) {
   const h = handleOf(p.instagram), initial = (p.name || '?').replace(/^b-?(boy|girl)\s*/i, '').trim().charAt(0).toUpperCase() || 'B';
   const call = make('button', {className: 'primary sm', type: 'button'}, icon('video'), document.createTextNode(L('Chamar para a sala', 'Invite to a room')));
   call.onclick = () => inviteFromBoard(h);
-  const tags = [LANG === 'en' && EN[p.level] ? EN[p.level] : p.level, p.speaks && L('Fala: ', 'Speaks: ') + p.speaks, p.wants && L('Quer: ', 'Wants: ') + p.wants, p.availability].filter(Boolean);
+  const tags = [T(p.level), p.speaks && L('Fala: ', 'Speaks: ') + p.speaks, p.wants && L('Quer: ', 'Wants: ') + p.wants, p.availability].filter(Boolean);
   return make('li', {className: state.myPost?.id === p.id ? 'mine' : ''},
     make('div', {className: 'who'}, make('span', {className: 'avatar', textContent: initial}),
       make('div', {}, make('h3', {textContent: p.name}), make('div', {className: 'meta', textContent: [p.city, p.country].filter(Boolean).join(', ') + (p.crew ? ' · ' + p.crew : '')}))),
     make('div', {className: 'tags'}, ...tags.map(t => make('span', {textContent: t}))),
     p.bio ? make('p', {className: 'bio', textContent: p.bio}) : '',
-    make('div', {className: 'row'}, call, make('a', {className: 'btn ghost sm', href: 'https://instagram.com/' + encodeURIComponent(h), target: '_blank', rel: 'noopener noreferrer', textContent: '@' + h})));
+    make('div', {className: 'row'}, call, make('a', {className: 'btn ghost sm', href: 'https://instagram.com/' + encodeURIComponent(h), target: '_blank', rel: 'noopener noreferrer', textContent: '@' + h}),
+      state.myPost?.id === p.id ? '' : reportButton(p)));
 }
+/* Denúncia: abre o diálogo; cada perfil só pode ser denunciado uma vez por aparelho */
+let reporting = null;
+/* Botão de denunciar um perfil */
+function reportButton(p) {
+  const b = make('button', {className: 'ghost sm report-btn', type: 'button', title: L('Denunciar perfil', 'Report profile')}, icon('flag'));
+  b.setAttribute('aria-label', L('Denunciar ', 'Report ') + p.name);
+  b.onclick = () => {
+    if ((state.reported || []).includes(p.id)) { toast(L('Você já denunciou este perfil. Obrigado!', 'You already reported this profile. Thanks!')); return; }
+    reporting = p; el('reportWho').textContent = p.name + ' · @' + handleOf(p.instagram);
+    el('rNote').value = ''; el('rStatus').textContent = ''; el('reportDialog').showModal();
+  };
+  return b;
+}
+/* Abre a DM do Instagram e copia o convite da sala, se houver */
 function inviteFromBoard(handle) {
   window.open('https://ig.me/m/' + encodeURIComponent(handle), '_blank', 'noopener');
   if (peer && roomCode) { copyText(roomInvite().text); toast(L('Convite da sua sala copiado. Cole na DM!', 'Your room invite is copied. Paste it in the DM!')); return; }
@@ -1016,6 +1132,7 @@ function inviteFromBoard(handle) {
   toast(L('Crie sua sala aqui e mande o link na DM.', 'Create your room here and send the link in the DM.'));
   el('createRoom').focus({preventScroll: true});
 }
+/* Abre o formulário do mural: vazio para publicar, preenchido para editar */
 function openMuralForm(row = null, auth = null) {
   editing = auth; el('mStatus').textContent = ''; el('mOk').checked = !!row;
   el('muralDlgTitle').textContent = row ? L('Editar meu perfil', 'Edit my profile') : L('Publicar no mural', 'Post on the board');
@@ -1025,11 +1142,12 @@ function openMuralForm(row = null, auth = null) {
   else {
     const k = state.kit;
     const defaults = {mName: k.inName, mInsta: k.inInsta, mCity: k.inCity, mCrew: k.inCrew,
-      mCountry: LANG === 'en' ? '' : 'Brasil', mSpeaks: LANG === 'en' ? 'English' : 'Português', mWants: LANG === 'en' ? 'Português' : ES ? 'Español' : 'English'};
+      mCountry: LANG === 'pt' ? 'Brasil' : '', mSpeaks: {pt: 'Português', en: 'English', es: 'Español'}[LANG], mWants: LANG !== 'pt' ? 'Português' : ES ? 'Español' : 'English'};
     for (const [id, v] of Object.entries(defaults)) if (!el(id).value && v) el(id).value = v;
   }
   el('muralDialog').showModal();
 }
+/* Busca o próprio perfil e abre para editar */
 async function openEditor(auth) {
   try {
     const rows = await sb('/rest/v1/partners?select=' + PUBLIC_COLS + '&id=eq.' + encodeURIComponent(auth.id));
@@ -1050,6 +1168,18 @@ else {
     state.myPost = auth; save(); el('editCode').value = ''; el('muralCodeBox').open = false; openEditor(auth);
   };
   el('mCancel').onclick = () => el('muralDialog').close();
+  el('rCancel').onclick = () => el('reportDialog').close();
+  el('reportForm').onsubmit = async e => {
+    e.preventDefault(); if (!reporting) return;
+    el('rSend').disabled = true;
+    try {
+      await sb('/rest/v1/reports', {method: 'POST', headers: {Prefer: 'return=minimal'},
+        body: JSON.stringify({partner_id: reporting.id, reason: el('rReason').value, note: el('rNote').value.trim() || null})});
+      state.reported = [...(state.reported || []), reporting.id].slice(-200); save();
+      el('reportDialog').close(); toast(L('Denúncia enviada. Obrigado por cuidar da comunidade!', 'Report sent. Thanks for looking after the community!'));
+    } catch { el('rStatus').textContent = L('Não deu para enviar agora. Tente de novo em instantes.', 'Could not send right now. Try again in a moment.'); }
+    finally { el('rSend').disabled = false; }
+  };
   el('mCodeCopy').onclick = () => copyText(el('mCode').value);
   el('mDelete').onclick = async () => {
     if (!editing || !confirm(L('Apagar seu perfil do mural? Isso não pode ser desfeito.', 'Delete your profile from the board? This cannot be undone.'))) return;
@@ -1072,15 +1202,18 @@ else {
         toast(L('Perfil atualizado!', 'Profile updated!'));
       } else {
         const token = newToken(), post = data => sb('/rest/v1/partners?select=id', {method: 'POST', headers: {Prefer: 'return=representation'}, body: JSON.stringify(data)});
-        /* Banco ainda sem a coluna edit_token: publica sem código de edição */
-        const rows = await post({...body, edit_token: token}).catch(err => err.message === 'HTTP 400' ? post(body).then(() => null) : Promise.reject(err));
+        /* Banco ainda sem a coluna edit_token (mural-editar.sql não rodado): publica sem código de edição */
+        const rows = await post({...body, edit_token: token}).catch(err => /edit_token/.test(err.detail) ? post(body).then(() => null) : Promise.reject(err));
         if (rows?.[0]?.id) state.myPost = {id: rows[0].id, token};
         state.lastPost = Date.now(); addXP(20);
         toast(rows ? L('Perfil publicado! Para mudar algo depois, use “Editar meu perfil”.', 'Profile posted! To change something later, use “Edit my profile”.') : L('Perfil publicado!', 'Profile posted!'), 'xp');
       }
       save(); el('muralDialog').close(); loadPartners();
-    } catch { el('mStatus').textContent = L('Não deu para salvar agora. Tente de novo em instantes.', 'Could not save right now. Try again in a moment.'); }
-    finally { el('mSend').disabled = false; }
+    } catch (err) {
+      el('mStatus').textContent = /perfil_duplicado/.test(err.detail) ? L('Já existe um perfil com esse Instagram publicado hoje. Use “Editar meu perfil”.', 'A profile with this Instagram was already posted today. Use “Edit my profile”.')
+        : /limite_por_hora/.test(err.detail) ? L('Muitos perfis novos agora. Tente de novo daqui a pouco.', 'Too many new profiles right now. Try again soon.')
+        : L('Não deu para salvar agora. Tente de novo em instantes.', 'Could not save right now. Try again in a moment.');
+    } finally { el('mSend').disabled = false; }
   };
   if ('IntersectionObserver' in window) {
     const o = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { o.disconnect(); loadPartners(); } }, {rootMargin: '300px'});
@@ -1089,13 +1222,32 @@ else {
 }
 
 /* =========================================================
-   20. Idioma da interface, app instalável e modo offline
+   20. Fale com a gente (tabela feedback no Supabase)
    ========================================================= */
-el('langLabel').textContent = LANG === 'en' ? 'PT' : 'EN';
-el('langBtn').setAttribute('aria-label', LANG === 'en' ? 'Mudar para português' : 'Switch to English');
+if (!SB) el('contato').hidden = true;
+el('contactForm').onsubmit = async e => {
+  e.preventDefault();
+  const message = el('cMsg').value.trim();
+  if (message.length < 5) { el('cStatus').textContent = L('Escreva um pouco mais.', 'Please write a bit more.'); return; }
+  el('cSend').disabled = true; el('cStatus').textContent = L('Enviando…', 'Sending…');
+  try {
+    await sb('/rest/v1/feedback', {method: 'POST', headers: {Prefer: 'return=minimal'},
+      body: JSON.stringify({kind: el('cKind').value, message, contact: el('cContact').value.trim() || null, lang: LANG})});
+    el('cMsg').value = ''; el('cStatus').textContent = L('Mensagem enviada. Valeu!', 'Message sent. Thanks!');
+  } catch { el('cStatus').textContent = L('Não deu para enviar agora. Tente de novo em instantes.', 'Could not send right now. Try again in a moment.'); }
+  finally { el('cSend').disabled = false; }
+};
+
+/* =========================================================
+   21. Idioma da interface, app instalável e modo offline
+   ========================================================= */
+/* Botão de idioma: passa para o próximo (PT -> EN -> ES -> PT) */
+const NEXT_LANG = LANGS[(LANGS.indexOf(LANG) + 1) % LANGS.length];
+el('langLabel').textContent = NEXT_LANG.toUpperCase();
+el('langBtn').setAttribute('aria-label', {pt: 'Mudar para português', en: 'Switch to English', es: 'Cambiar a español'}[NEXT_LANG]);
 el('langBtn').onclick = () => {
   if ((peer || rawPC) && !confirm(L('Mudar o idioma encerra a chamada. Continuar?', 'Changing the language ends the call. Continue?'))) return;
-  try { localStorage.setItem('breakverso-lang', LANG === 'en' ? 'pt' : 'en'); } catch {}
+  try { localStorage.setItem('breakverso-lang', NEXT_LANG); } catch {}
   const u = new URL(location.href); u.searchParams.delete('lang');
   if (u.href === location.href) location.reload(); else location.replace(u.href);
 };
@@ -1104,6 +1256,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instal
 el('install').onclick = async () => { if (!installEvent) return; installEvent.prompt(); await installEvent.userChoice.catch(() => {}); installEvent = null; el('install').hidden = true; };
 window.addEventListener('appinstalled', () => { el('install').hidden = true; toast(L('BreakVerso instalado!', 'BreakVerso installed!')); });
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+/* Avisa quando o aparelho está sem internet */
 const net = () => { el('netStatus').textContent = navigator.onLine ? '' : L('Você está offline: a prática funciona normalmente, mas a Sala ao vivo e o Mural precisam de internet.', 'You are offline: practice works, but the Live room and the Board need internet.'); };
 addEventListener('online', net); addEventListener('offline', net); net();
 

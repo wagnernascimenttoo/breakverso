@@ -14,7 +14,8 @@ DIST = Path(__file__).resolve().parent / "dist"
 # Todo arquivo novo colocado em dist precisa ser listado aqui.
 ROUTES = {"/", "/index.html", "/app.js", "/dados.js", "/i18n.js", "/style.css", "/hero.webp",
           "/peerjs.min.js", "/sw.js", "/manifest.webmanifest",
-          "/icon-192.png", "/icon-512.png", "/icon-512-maskable.png"}
+          "/icon-192.png", "/icon-512.png", "/icon-512-maskable.png",
+          "/privacidade.html", "/og.jpg"}
 HOSTS = {f"{HOST}:{PORT}", f"localhost:{PORT}"}
 
 class SiteHandler(SimpleHTTPRequestHandler):

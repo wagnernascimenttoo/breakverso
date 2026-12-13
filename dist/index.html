@@ -6,9 +6,15 @@
 <title>BreakVerso | Inglês na Prática para b-boys e b-girls</title>
 <meta name="description" content="Pratique o inglês e o espanhol das batalhas, jams, workshops e viagens, e converse ao vivo com breakers do mundo todo.">
 <meta name="theme-color" content="#0d0a16">
-<meta property="og:title" content="BreakVerso | Inglês na Prática">
+<meta property="og:title" content="BreakVerso | Inglês e espanhol na prática para b-boys e b-girls">
 <meta property="og:description" content="O inglês e o espanhol da cena do breaking: cypher, batalha, workshop, networking e chamadas ao vivo.">
-<meta property="og:image" content="hero.webp">
+<meta property="og:image" content="https://wagnernascimenttoo.github.io/breakverso/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BreakVerso: inglês e espanhol na prática para b-boys e b-girls">
+<meta property="og:url" content="https://wagnernascimenttoo.github.io/breakverso/">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:type" content="website">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -21,6 +27,7 @@
 <script defer src="app.js"></script>
 </head>
 <body>
+<!-- Ícones usados no site: <svg class="ic"><use href="#i-nome"/></svg> no HTML ou icon("nome") no app.js -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></symbol>
@@ -43,12 +50,14 @@
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></symbol>
   <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
-  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
 </svg>
 
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
+<!-- ============ Barra do topo: menu, XP, dias seguidos, idioma, instalar e perfil ============ -->
 <header class="topbar">
   <div class="topbar-in">
     <a href="#inicio" class="logo" aria-label="BreakVerso, início">BREAK<span>VERSO</span></a>
@@ -69,7 +78,9 @@
   </div>
 </header>
 
+<!-- ============ Conteúdo principal. Cada <section> é uma parte da página; os textos em inglês e espanhol ficam em i18n.js ============ -->
 <main id="conteudo">
+  <!-- ============ Hero: abertura da página ============ -->
   <section class="hero" id="inicio">
     <div class="hero-copy">
       <p class="eyebrow">Inglês e espanhol para b-boys e b-girls</p>
@@ -87,6 +98,7 @@
     </div>
   </section>
 
+  <!-- ============ Sala de treino: abas de prática (lógica em app.js, seções 6 a 15) ============ -->
   <section id="praticar" class="section" aria-labelledby="praticarTitle">
     <div class="section-head">
       <div><p class="eyebrow">Treino</p><h2 id="praticarTitle">Sala de treino</h2></div>
@@ -108,7 +120,8 @@
       <button role="tab" id="tab-progress" aria-controls="progress" data-tab="progress"><svg class="ic"><use href="#i-chart"/></svg>Progresso</button>
     </div>
 
-    <div class="panel" id="workspace">
+    <div class="panel">
+      <!-- Aba Conversar: cenas com a tutora (app.js, seção 9) -->
       <div id="chat" role="tabpanel" aria-labelledby="tab-chat" tabindex="0">
         <div class="chat-top">
           <label class="field">Situação <select id="scene"></select></label>
@@ -135,6 +148,7 @@
         <p id="speechStatus" role="status" class="muted small"></p>
       </div>
 
+      <!-- Aba Revisão: revisão espaçada do que a pessoa errou (app.js, seção 13) -->
       <div id="srs" role="tabpanel" aria-labelledby="tab-srs" tabindex="0" hidden>
         <p class="muted small">O que você erra nas outras abas entra aqui. Acertou, a revisão fica mais espaçada (1, 3, 7, 16 e 35 dias). Errou, volta para o começo.</p>
         <p id="srsStats" class="srs-stats"></p>
@@ -148,6 +162,7 @@
         </div>
       </div>
 
+      <!-- Aba Pronúncia: ouvir, falar e comparar palavra por palavra (app.js, seção 12) -->
       <div id="pron" role="tabpanel" aria-labelledby="tab-pron" tabindex="0" hidden>
         <div class="row between">
           <label class="field">Frases de <select id="pronSource"><option value="scenes">Cenas</option><option value="phrases">Networking</option><option value="glossary">Glossário</option></select></label>
@@ -161,9 +176,10 @@
           <button class="ghost" id="pronNext">Próxima frase <svg class="ic"><use href="#i-arrow"/></svg></button>
         </div>
         <div id="pronResult" class="pron-result" aria-live="polite"></div>
-        <p class="muted small" id="pronNote">Funciona no Chrome, Edge e Safari. O áudio é processado pelo serviço de voz do navegador.</p>
+        <p class="muted small">Funciona no Chrome, Edge e Safari. O áudio é processado pelo serviço de voz do navegador.</p>
       </div>
 
+      <!-- Aba Glossário: termos do breaking e quiz (app.js, seção 10) -->
       <div id="glossary" role="tabpanel" aria-labelledby="tab-glossary" tabindex="0" hidden>
         <div class="row">
           <label class="field">Categoria <select id="glossCat"></select></label>
@@ -180,6 +196,7 @@
         </div>
       </div>
 
+      <!-- Aba Verbos: completar frases por tempo verbal (app.js, seção 11) -->
       <div id="verbs" role="tabpanel" aria-labelledby="tab-verbs" tabindex="0" hidden>
         <label class="field">Tempo verbal <select id="tense"><option value="base">Presente</option><option value="ongoing">Ações em andamento</option><option value="past">Passado</option><option value="plan">Planos</option><option value="experience">Experiências</option></select></label>
         <p id="verbQuestion" class="big" lang="en"></p>
@@ -188,6 +205,7 @@
         <button class="ghost sm" id="nextVerb">Próximo exercício <svg class="ic"><use href="#i-arrow"/></svg></button>
       </div>
 
+      <!-- Aba Fotos e vídeos: exercício a partir de uma imagem (app.js, seção 15) -->
       <div id="media" role="tabpanel" aria-labelledby="tab-media" tabindex="0" hidden>
         <p class="muted">Use um print ou clipe de batalha, treino ou workshop. O arquivo fica só neste aparelho.</p>
         <div class="drop">
@@ -202,6 +220,7 @@
         <div id="mediaOutput" class="output" role="status"></div>
       </div>
 
+      <!-- Aba Progresso: XP, sequência e histórico (app.js, seção 14) -->
       <div id="progress" role="tabpanel" aria-labelledby="tab-progress" tabindex="0" hidden>
         <div class="kpis">
           <div><b id="kpiXp">0</b><span>XP</span></div>
@@ -219,6 +238,7 @@
     </div>
   </section>
 
+  <!-- ============ Kit de networking: apresentação, DM e frases prontas (app.js, seção 16) ============ -->
   <section id="kit" class="section" aria-labelledby="kitTitle">
     <div class="section-head">
       <div><p class="eyebrow">Networking</p><h2 id="kitTitle">Kit de networking</h2></div>
@@ -254,6 +274,7 @@
     </div>
   </section>
 
+  <!-- ============ Agenda de eventos: lista, mensagem ao organizador e frases (dados em dados.js > BV.events; app.js, seção 17) ============ -->
   <section id="agenda" class="section" aria-labelledby="agendaTitle">
     <div class="section-head">
       <div><p class="eyebrow">Agenda</p><h2 id="agendaTitle">Eventos internacionais</h2></div>
@@ -288,6 +309,7 @@
     </div>
   </section>
 
+  <!-- ============ Mural de parceiros: perfis no Supabase, editar e denunciar (app.js, seção 19) ============ -->
   <section id="mural" class="section" aria-labelledby="muralTitle">
     <div class="section-head">
       <div><p class="eyebrow">Comunidade</p><h2 id="muralTitle">Mural de parceiros</h2></div>
@@ -316,11 +338,14 @@
     </div>
   </section>
 
+  <!-- ============ Sala ao vivo: chamada por código com PeerJS e modo manual (app.js, seção 18) ============ -->
   <section id="sala" class="section" aria-labelledby="salaTitle">
     <div class="section-head">
       <div><p class="eyebrow">Ao vivo</p><h2 id="salaTitle">Sala ao vivo</h2></div>
       <p class="muted">Converse por áudio ou vídeo com alguém que você conheceu numa jam ou pela internet. Crie uma sala e mande o código ou o link. A chamada vai direto de um aparelho para o outro e não é gravada.</p>
     </div>
+    <!-- Aviso de segurança da sala: link para as regras de convivência -->
+    <p class="rules-note small"><svg class="ic"><use href="#i-shield"/></svg><span>Para quem tem 13 anos ou mais. Respeito sempre, não grave sem permissão e nunca envie dinheiro ou fotos íntimas. <a href="privacidade.html">Regras de convivência</a></span></p>
 
     <div class="call-setup" id="callSetup">
       <article class="panel">
@@ -387,15 +412,45 @@
       <div class="codes"><label for="incoming">Código recebido<textarea id="incoming" spellcheck="false" maxlength="60000"></textarea></label><label for="outgoing">Seu código para compartilhar<textarea id="outgoing" readonly></textarea></label></div>
     </details>
   </section>
+
+  <!-- ============ Fale com a gente: bugs, sugestões e pedidos sobre dados (tabela feedback no Supabase) ============ -->
+  <section id="contato" class="section" aria-labelledby="contatoTitle">
+    <div class="section-head">
+      <div><p class="eyebrow">Contato</p><h2 id="contatoTitle">Fale com a gente</h2></div>
+      <p class="muted">Achou um erro, tem uma ideia ou quer apagar seus dados do mural? Mande aqui. Deixe um contato se quiser resposta.</p>
+    </div>
+    <form id="contactForm" class="panel form-grid">
+      <label class="field">Assunto<select id="cKind"><option value="bug">Achei um erro</option><option value="sugestao">Tenho uma sugestão</option><option value="dados">Meus dados no mural</option><option value="outro">Outro assunto</option></select></label>
+      <label class="field">Contato para resposta (opcional)<input id="cContact" maxlength="120" placeholder="@instagram ou e-mail"></label>
+      <label class="field full">Mensagem<textarea id="cMsg" required minlength="5" maxlength="1000"></textarea></label>
+      <div class="row between full"><p id="cStatus" class="muted small" role="status"></p><button class="primary" id="cSend"><svg class="ic"><use href="#i-send"/></svg>Enviar</button></div>
+    </form>
+  </section>
 </main>
 
+<!-- ============ Rodapé ============ -->
 <footer class="footer">
-  <div><a href="#inicio" class="logo">BREAK<span>VERSO</span></a><p class="muted small">Inglês e espanhol na prática para a cena do breaking. Funciona offline depois da primeira visita.</p></div>
+  <div><a href="#inicio" class="logo">BREAK<span>VERSO</span></a><p class="muted small">Inglês e espanhol na prática para a cena do breaking. Funciona offline depois da primeira visita.</p>
+    <p class="small footer-links"><a href="privacidade.html">Privacidade e regras</a> · <a href="#contato">Fale com a gente</a></p></div>
   <p class="muted small" id="netStatus"></p>
 </footer>
 
+<!-- Avisos rápidos (toasts) -->
 <div id="toasts" class="toasts" aria-live="polite"></div>
 
+<!-- Denunciar um perfil do mural (tabela reports no Supabase; 3 denúncias escondem o perfil) -->
+<dialog id="reportDialog" aria-labelledby="reportTitle">
+  <form id="reportForm">
+    <h2 id="reportTitle">Denunciar perfil</h2>
+    <p class="muted small" id="reportWho"></p>
+    <label class="field">Motivo<select id="rReason"><option value="spam">Spam ou propaganda</option><option value="golpe">Golpe ou pedido de dinheiro</option><option value="ofensivo">Conteúdo ofensivo</option><option value="falso">Perfil falso</option><option value="menor">Menor de 13 anos</option><option value="dados">Dados pessoais expostos</option><option value="outro">Outro</option></select></label>
+    <label class="field">Detalhes (opcional)<textarea id="rNote" maxlength="300"></textarea></label>
+    <p id="rStatus" class="small" role="status"></p>
+    <div class="row end"><button type="button" class="ghost" id="rCancel">Cancelar</button><button class="primary" id="rSend">Enviar denúncia</button></div>
+  </form>
+</dialog>
+
+<!-- Publicar ou editar o perfil no mural -->
 <dialog id="muralDialog" aria-labelledby="muralDlgTitle">
   <form id="muralForm">
     <h2 id="muralDlgTitle">Publicar no mural</h2>
@@ -412,7 +467,7 @@
     </div>
     <label class="field">Quando posso (dias e horários)<input id="mAvail" maxlength="80" placeholder="Seg e qua à noite (horário de Brasília)"></label>
     <label class="field">Sobre você<textarea id="mBio" maxlength="280" placeholder="Seu estilo, eventos que vai, o que quer trocar…"></textarea></label>
-    <label class="check"><input type="checkbox" id="mOk" required> Concordo em deixar esses dados públicos no mural.</label>
+    <label class="check"><input type="checkbox" id="mOk" required> <span>Tenho 13 anos ou mais, li as <a href="privacidade.html" target="_blank">regras e a privacidade</a> e concordo em deixar esses dados públicos no mural.</span></label>
     <div id="mCodeBox" class="code-box" hidden>
       <span class="muted small">Seu código de edição (guarde para editar em outro aparelho):</span>
       <div class="composer"><input id="mCode" readonly spellcheck="false"><button type="button" class="ghost sm" id="mCodeCopy"><svg class="ic"><use href="#i-copy"/></svg>Copiar</button></div>
@@ -422,6 +477,7 @@
   </form>
 </dialog>
 
+<!-- Perfil de estudo: nível, objetivo, idioma e variedade -->
 <dialog id="profile" aria-labelledby="profileTitle">
   <form id="profileForm">
     <h2 id="profileTitle" data-target-text>Seu inglês no BreakVerso</h2>

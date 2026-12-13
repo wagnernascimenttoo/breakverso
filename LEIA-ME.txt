@@ -1,4 +1,4 @@
-BreakVerso | Inglês e Espanhol na Prática para b-boys e b-girls (versão 8)
+BreakVerso | Inglês e Espanhol na Prática para b-boys e b-girls (versão 9)
 
 COMO ABRIR
 1. No Windows, extraia todo o ZIP.
@@ -15,9 +15,19 @@ IDIOMA DE ESTUDO
   continuam em inglês (são usados assim no mundo todo), com exemplos em espanhol.
 
 IDIOMA DA INTERFACE
+- Botão de idioma no topo: PT -> EN -> ES. Link direto: ?lang=es ou ?lang=en.
 - Botão PT/EN no topo. Quem tem o navegador em outra língua já abre em inglês,
   então o parceiro estrangeiro entende a Sala ao vivo e o Kit. Link direto em
   inglês: acrescente ?lang=en ao endereço.
+
+SEGURANÇA, PRIVACIDADE E CONTATO
+- privacidade.html: privacidade (LGPD), termos e regras de convivência. Idade mínima: 13 anos.
+- Mural: botão de denunciar em cada perfil. 3 denúncias escondem o perfil até você revisar.
+  Contra spam: um perfil por Instagram a cada 20 horas e no máximo 30 perfis novos por hora.
+- Fale com a gente: formulário no fim da página para erros, sugestões e pedidos de dados.
+- Para ativar: rode supabase/seguranca.sql no Supabase (depois de mural-editar.sql).
+- Onde ler: Supabase > Table Editor > reports (denúncias) e feedback (mensagens).
+  Para reexibir um perfil denunciado: tabela partners, coluna hidden = false.
 
 SITE PUBLICADO
 - Endereço: https://wagnernascimenttoo.github.io/breakverso/
@@ -57,8 +67,10 @@ SALA AO VIVO: O QUE PRECISA SABER
 
 ONDE EDITAR (pasta dist)
 - dados.js   -> conteúdo (cenas, glossário, frases, exercícios; bloco BV.es = espanhol) e configurações
-- i18n.js    -> textos da interface em inglês
+- i18n.js    -> textos da interface em inglês (EN) e espanhol (ES_UI)
 - index.html -> telas      - style.css -> visual      - app.js -> funcionamento
+- privacidade.html -> privacidade, termos e regras (PT, EN e ES)
+  Cada arquivo tem um índice no topo e comentários por seção.
 - sw.js      -> modo offline (aumente o número em CACHE ao publicar mudanças)
 - peerjs.min.js -> biblioteca de chamadas PeerJS (licença MIT), não editar
 Se criar um ARQUIVO NOVO em dist, inclua o nome dele em ROUTES no servidor.py

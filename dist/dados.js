@@ -1,5 +1,10 @@
 'use strict';
-/* Conteúdo do BreakVerso. Edite aqui para criar cenas, palavras e frases novas.
+/* =========================================================
+   Conteúdo do BreakVerso. Edite aqui para criar cenas, palavras, frases e eventos novos.
+   Índice: BV.scenes (cenas em inglês) · BV.glossary · BV.phrases · BV.callTopics · BV.exercises
+           BV.es (tudo em espanhol) · BV.events e BV.eventPhrases (Agenda) · BV.config (técnico)
+   ========================================================= */
+/* Cenas da aba Conversar.
    Em cada etapa da cena:
    fill   = frase com lacuna (use ___ uma vez)
    full   = a mesma frase completa (o começo e o fim precisam ser iguais aos de fill)
@@ -359,6 +364,7 @@ BV.es.glossaryEx = {
   'hit me up':'Escríbeme cuando vengas a Brasil.', 'spot':'¿Conoces un buen lugar para entrenar?'
 };
 
+/* Frases de networking em espanhol: [espanhol, português] */
 BV.es.phrases = {
   'Me apresentar': [
     ['Hola, soy ___, b-boy de ___, Brasil.','Oi, sou ___, b-boy de ___, Brasil.'],
@@ -411,6 +417,7 @@ BV.es.phrases = {
   ]
 };
 
+/* Assuntos para a Sala ao vivo em espanhol */
 BV.es.callTopics = [
   'Preséntate: nombre, ciudad, crew y cuánto tiempo llevas bailando breaking.',
   '¿Quién te inspiró a empezar a bailar breaking?',
@@ -426,6 +433,7 @@ BV.es.callTopics = [
   'Intercambien contactos: pide su Instagram y explica cómo encontrarte.'
 ];
 
+/* Exercícios de verbos em espanhol: [frase com ___, resposta certa, outras aceitas...] */
 BV.es.exercises = {
   base: [
     ['Ella ___ de Madrid. (ser)','es'], ['Yo ___ una reserva. (tener)','tengo'],
