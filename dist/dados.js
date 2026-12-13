@@ -559,6 +559,9 @@ BV.config = {
   supabaseUrl: 'https://lywxcfiyvinsflsvapln.supabase.co',   /* ex.: https://abcdxyz.supabase.co */
   supabaseKey: 'sb_publishable_mzoyC2xz0d2s92jGJtMdbw_UXp9XKw9',   /* chave anon public (feita para ficar no site) */
   peerServer: null,
+  /* TURN do Metered: link de credenciais com a apiKey (feita para ficar no site). Vazio = sem TURN.
+     Ex.: 'https://breakverso.metered.live/api/v1/turn/credentials?apiKey=SUA_APIKEY' */
+  turnApi: '',
   iceServers: [
     {urls: 'stun:stun.l.google.com:19302'},
     {urls: 'stun:stun.cloudflare.com:3478'}

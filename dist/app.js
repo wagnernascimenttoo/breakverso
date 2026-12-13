@@ -808,7 +808,21 @@ const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), n =>
 const pretty = c => c.slice(0, 3) + '-' + c.slice(3);
 /* Tira traços e espaços do código digitado */
 const cleanCode = c => String(c).toUpperCase().replace(/[^A-Z0-9]/g, '');
-const iceServers = config.iceServers || [{urls: 'stun:stun.l.google.com:19302'}];
+/* Caminhos de rede da chamada: STUN (grátis) + TURN do Metered quando config.turnApi estiver preenchido.
+   O TURN retransmite a chamada quando a conexão direta não passa (4G, redes de empresa ou escola). */
+const STUN = config.iceServers || [{urls: 'stun:stun.l.google.com:19302'}];
+let iceCache = null;
+async function getIceServers() {
+  if (!config.turnApi) return STUN;
+  if (iceCache && Date.now() - iceCache.at < 30 * 60 * 1000) return iceCache.list;   /* reaproveita por 30 min */
+  try {
+    const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 4000);
+    const turn = await fetch(config.turnApi, {signal: ctrl.signal}).then(r => r.ok ? r.json() : []);
+    clearTimeout(t);
+    const list = [...STUN, ...(Array.isArray(turn) ? turn.filter(x => x && x.urls) : [])];
+    iceCache = {at: Date.now(), list}; return list;
+  } catch { return STUN; }                                                          /* sem TURN, tenta só direto */
+}
 let peer = null, stream = null, media = null, dataConn = null, rawPC = null, timer = null, roomCode = '', roomBusy = false;
 /* Mostra o estado da sala */
 const callStatus = v => { el('callStatus').textContent = v; };
@@ -893,8 +907,9 @@ function bindMedia(call) {
   watchPC(call.peerConnection);
 }
 /* Conecta ao serviço PeerJS com um id (o código da sala) */
-function openPeer(id) {
-  if (!window.Peer) return Promise.reject(new Error(L('O componente de chamadas não carregou. Atualize a página.', 'The call component did not load. Refresh the page.')));
+async function openPeer(id) {
+  if (!window.Peer) throw new Error(L('O componente de chamadas não carregou. Atualize a página.', 'The call component did not load. Refresh the page.'));
+  const iceServers = await getIceServers();
   return new Promise((resolve, reject) => {
     const p = new Peer(id, {...(config.peerServer || {}), config: {iceServers}, debug: 0});
     const fail = e => { p.off('open', ok); p.destroy(); reject(e); };
@@ -1027,7 +1042,7 @@ function gather(pc) {
 /* Modo manual: cria a conexão direta sem o serviço de salas */
 async function manualPC(video) {
   leaveCall(false); await getMedia(video);
-  rawPC = new RTCPeerConnection({iceServers});
+  rawPC = new RTCPeerConnection({iceServers: await getIceServers()});
   stream.getTracks().forEach(t => rawPC.addTrack(t, stream));
   rawPC.ontrack = e => attachRemote(e.streams[0]);
   watchPC(rawPC); showStage(true, true); el('manualMode').open = true; setLive(L('Aguardando', 'Waiting'));
