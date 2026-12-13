@@ -562,8 +562,14 @@ BV.config = {
   /* TURN do Metered: link de credenciais com a apiKey (feita para ficar no site). Vazio = sem TURN.
      Ex.: 'https://breakverso.metered.live/api/v1/turn/credentials?apiKey=SUA_APIKEY' */
   turnApi: '',
+  /* Caminhos de rede da chamada. STUN acha o caminho direto; TURN (Metered, plano grátis de 500 MB/mês)
+     retransmite quando o direto não passa (4G, redes de empresa ou escola). Estes dados ficam visíveis no site
+     de qualquer jeito: se um dia forem abusados, crie outra credencial no painel do Metered e troque aqui. */
   iceServers: [
     {urls: 'stun:stun.l.google.com:19302'},
-    {urls: 'stun:stun.cloudflare.com:3478'}
+    {urls: 'stun:stun.relay.metered.ca:80'},
+    {urls: ['turn:global.relay.metered.ca:80', 'turn:global.relay.metered.ca:80?transport=tcp',
+            'turn:global.relay.metered.ca:443', 'turns:global.relay.metered.ca:443?transport=tcp'],
+     username: '17c8218cc7cab7d93b4e143b', credential: '1vzP1Fp5WvJ5VyCV'}
   ]
 };
